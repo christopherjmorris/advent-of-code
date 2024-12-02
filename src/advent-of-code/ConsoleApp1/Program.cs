@@ -1,3 +1,3 @@
 ﻿
 
-Console.WriteLine(await ConsoleApp1.Day02.RedNosedReports.CountSafeReports());
+Console.WriteLine(ConsoleApp1.Day01.HistorianHysteria.CalculateSimilarity());
