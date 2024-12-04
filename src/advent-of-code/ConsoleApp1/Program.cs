@@ -1,3 +1,3 @@
 ﻿
 
-Console.WriteLine(ConsoleApp1.Day01.HistorianHysteria.CalculateSimilarity());
+Console.WriteLine(ConsoleApp1.Day03.MullItOver.RunProgramWithConditionals());
