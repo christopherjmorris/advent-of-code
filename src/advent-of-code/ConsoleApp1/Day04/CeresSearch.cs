@@ -12,7 +12,7 @@ namespace ConsoleApp1.Day04
         public static int FindInWordsearch()
         {
             var puzzle = ConvertToPuzzle(File.ReadAllLines(@"Day04\day04input.txt"));
-            return Find(puzzle);
+            return FindXs(puzzle);
         }
 
         internal static char[][] ConvertToPuzzle(string[] puzzleInput)
@@ -47,6 +47,50 @@ namespace ConsoleApp1.Day04
             }
 
             return runningTotal;
+        }
+
+        public static int FindXs(char[][] puzzle)
+        {
+            var runningTotal = 0;
+
+            var width = puzzle[0].Length;
+            var height = puzzle.Length;
+
+            for (int y = 1; y < height - 1; y++)
+            for (int x = 1; x < width - 1; x++)
+            {
+                if (CheckForX(x, y, puzzle))
+                {
+                    runningTotal++;
+                }
+            }
+
+            return runningTotal;
+        }
+
+        internal static bool CheckForX(int x, int y, char[][] puzzle)
+        {
+            // no need for range checks this time
+            if (puzzle[y][x] != 'A')
+            {
+                return false;
+            }
+
+            // Diagonal \
+            if ((puzzle[y - 1][x - 1] != 'M' || puzzle[y + 1][x + 1] != 'S')
+                && (puzzle[y - 1][x - 1] != 'S' || puzzle[y + 1][x + 1] != 'M'))
+            {
+                return false;
+            }
+
+            // Diagonal /
+            if ((puzzle[y - 1][x + 1] != 'M' || puzzle[y + 1][x - 1] != 'S')
+                && (puzzle[y - 1][x + 1] != 'S' || puzzle[y + 1][x - 1] != 'M'))
+            {
+                return false;
+            }
+
+            return true;
         }
 
         internal static bool SearchHorizontalRight(int x, int y, char[][] puzzle, int width, int height)

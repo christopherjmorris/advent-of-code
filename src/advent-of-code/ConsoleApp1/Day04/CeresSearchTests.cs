@@ -49,5 +49,27 @@ namespace ConsoleApp1.Day04
 
             Assert.That(result, Is.EqualTo(18));
         }
+
+        private readonly string[] exampleInput2 = new[]
+        {
+            ".M.S......",
+            "..A..MSMS.",
+            ".M.S.MAA..",
+            "..A.ASMSM.",
+            ".M.S.M....",
+            "..........",
+            "S.S.S.S.S.",
+            ".A.A.A.A..",
+            "M.M.M.M.M.",
+            ".........."
+        };
+
+        [Test]
+        public void TextCheckForXs()
+        {
+            var result = CeresSearch.FindXs(CeresSearch.ConvertToPuzzle(exampleInput2));
+
+            Assert.That(result, Is.EqualTo(9));
+        }
     }
 }
