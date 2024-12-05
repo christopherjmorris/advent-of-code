@@ -10,30 +10,32 @@ namespace ConsoleApp1.Day05;
 [TestFixture]
 internal class PrintQueueTests
 {
-    public static readonly PrintRule[] Example1Rules = new[]
+    public static readonly RuleSet Example1Rules = new RuleSet();
+
+    public static void PopulateRules()
     {
-        new PrintRule(47, 53),
-        new PrintRule(97, 13),
-        new PrintRule(97, 61),
-        new PrintRule(97, 47),
-        new PrintRule(75, 29),
-        new PrintRule(61, 13),
-        new PrintRule(75, 53),
-        new PrintRule(29, 13),
-        new PrintRule(97, 29),
-        new PrintRule(53, 29),
-        new PrintRule(61, 53),
-        new PrintRule(97, 53),
-        new PrintRule(61, 29),
-        new PrintRule(47, 13),
-        new PrintRule(75, 47),
-        new PrintRule(97, 75),
-        new PrintRule(47, 61),
-        new PrintRule(75, 61),
-        new PrintRule(47, 29),
-        new PrintRule(75, 13),
-        new PrintRule(53, 13),
-    };
+        Example1Rules.AddRule(47, 53);
+        Example1Rules.AddRule(97, 13);
+        Example1Rules.AddRule(97, 61);
+        Example1Rules.AddRule(97, 47);
+        Example1Rules.AddRule(75, 29);
+        Example1Rules.AddRule(61, 13);
+        Example1Rules.AddRule(75, 53);
+        Example1Rules.AddRule(29, 13);
+        Example1Rules.AddRule(97, 29);
+        Example1Rules.AddRule(53, 29);
+        Example1Rules.AddRule(61, 53);
+        Example1Rules.AddRule(97, 53);
+        Example1Rules.AddRule(61, 29);
+        Example1Rules.AddRule(47, 13);
+        Example1Rules.AddRule(75, 47);
+        Example1Rules.AddRule(97, 75);
+        Example1Rules.AddRule(47, 61);
+        Example1Rules.AddRule(75, 61);
+        Example1Rules.AddRule(47, 29);
+        Example1Rules.AddRule(75, 13);
+        Example1Rules.AddRule(53, 13);
+    }
 
     public static readonly Update[] Example1Updates = new[]
     {
@@ -48,6 +50,7 @@ internal class PrintQueueTests
     [Test]
     public void Example()
     {
+        PopulateRules();
         var sum = PrintQueue.SumOfMiddlePages(Example1Rules, Example1Updates);
         Assert.That(sum, Is.EqualTo(143));
     }
@@ -56,7 +59,7 @@ internal class PrintQueueTests
     public void ParsingRules()
     {
         (var rules, _) = PrintQueue.Parse();
-        Assert.That(rules.Length, Is.EqualTo(1176));
+        Assert.That(rules.RuleCount, Is.EqualTo(1176));
     }
 
     [Test]
@@ -65,4 +68,60 @@ internal class PrintQueueTests
         (_, var updates) = PrintQueue.Parse();
         Assert.That(updates.Length, Is.EqualTo(200));
     }
+
+    [Test]
+    public void Ruleset_EmptyRuleSet_ALlowsAnyCanbdidateOnThELeft()
+    {
+        var ruleSet = new RuleSet();
+        Assert.That(ruleSet.CheckIfCandidateCanBeToTheLeft(1, new[] { 2, 3, 4 }), Is.True);
+    }
+
+    [Test]
+    public void RuleSet_RuleSetThatDisallowsCandidate_ReturnsFalse()
+    {
+        var ruleset = new RuleSet();
+        ruleset.AddRule(2, 1);
+        Assert.That(ruleset.CheckIfCandidateCanBeToTheLeft(1, new[] { 2 }), Is.False);
+    }
+
+    [Test]
+    public void RuleSet_RuleSetThatAllowsCandidate_ReturnsTrue()
+    {
+        var ruleset = new RuleSet();
+        ruleset.AddRule(1, 2);
+        Assert.That(ruleset.CheckIfCandidateCanBeToTheLeft(1, new[] { 2 }), Is.True);
+    }
+
+    [Test]
+    public void RuleSet_RuleSetThatIncludesAllowCandidateAndDisallowCandidate_ReturnsFalse()
+    {
+        var ruleset = new RuleSet();
+        ruleset.AddRule(1, 2);
+        ruleset.AddRule(2, 1);
+        Assert.That(ruleset.CheckIfCandidateCanBeToTheLeft(1, new[] { 2 }), Is.False);
+    }
+
+    [Test]
+    public void RuleSet_RuleSetThatIncludesAllowCandidateAgainstOneOtherAndDisallowCandidateAgainstOneOther_ReturnsFalse()
+    {
+        var ruleset = new RuleSet();
+        ruleset.AddRule(1, 2);
+        ruleset.AddRule(3, 1);
+        Assert.That(ruleset.CheckIfCandidateCanBeToTheLeft(1, new[] { 2, 3 }), Is.False);
+    }
+
+    [Test]
+    public void Update_GenerateAcceptableOrders_ThreePagesToBeReversed()
+    {
+        var ruleset = new RuleSet();
+        ruleset.AddRule(2, 1);
+        ruleset.AddRule(3, 2);
+        var update = new Update(new[] { 1, 2, 3 });
+
+        var acceptableUpdates = update.GenerateAcceptableOrders(ruleset).ToArray();
+        Assert.That(acceptableUpdates.Length, Is.EqualTo(1));
+        Assert.That(acceptableUpdates[0].Pages, Is.EquivalentTo(new int[] { 3, 2, 1 }));
+    }
+
+
 }
