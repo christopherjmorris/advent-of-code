@@ -32,21 +32,21 @@ namespace ConsoleApp1.Day07
             Console.WriteLine("Eliminated: {0}", eliminated);
             return runningTotal;
         }
-        public static (long target, long[] operands) ParseLine(string input)
+        public static (long target, (long Value, int DecimalLength)[] operands) ParseLine(string input)
         {
             var split = input.Split(':');
             var target = long.Parse(split[0]);
             var operands = split[1]
                 .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Select(long.Parse)
+                .Select(input => (long.Parse(input), input.Length))
                 .ToArray();
 
             return (target, operands);
         }
 
-        public static bool IsPossible(long target, long[] operands)
+        public static bool IsPossible(long target, (long Value, int DecimalLength)[] operands)
         {
-            var runningTotals = Enumerable.Repeat(operands[0], 1);
+            var runningTotals = Enumerable.Repeat(operands[0].Value, 1);
 
             for (int i = 1; i < operands.Length; i++)
             {
@@ -72,43 +72,24 @@ namespace ConsoleApp1.Day07
             //return null;
         }
 
-        public static IEnumerable<long> IncludeNextOperand(long operand, IEnumerable<long> possibleTotals, long target)
+        public static IEnumerable<long> IncludeNextOperand((long Value, int DecimalLength) operand, IEnumerable<long> possibleTotals, long target)
         {
             return possibleTotals
-                .SelectMany(total => Consider(operand, total, target))
+                .SelectMany(total => Consider(total, operand, target))
                 .Distinct();
         }
 
-        public static IEnumerable<long> Consider(long currentTotal, long nextOperand, long target)
+        public static IEnumerable<long> Consider(long currentTotal, (long Value, int DecimalLength) nextOperand, long target)
         {
-            var add = currentTotal + nextOperand;
-            var mul = currentTotal * nextOperand;
+            var add = currentTotal + nextOperand.Value;
+            var mul = currentTotal * nextOperand.Value;
+            var concat = currentTotal * (long)Math.Pow(10, nextOperand.DecimalLength) + nextOperand.Value;
 
             if (add <= target) { yield return add; }
             if (mul <= target) { yield return mul; }
+            if (concat <= target) { yield return concat; }
         }
 
-        public static (long Min, long Max) GetExtremeResults(long[] operands)
-        {
-            long runningMaxTotal = operands[0];
-            long runningMinTotal = operands[0];
-
-            for (int i = 1; i < operands.Length; i++)
-            {
-                if (runningMaxTotal == 1 || operands[i] == 1)
-                {
-                    runningMaxTotal += operands[i];
-                    runningMinTotal *= operands[i];
-                }
-                else
-                {
-                    runningMaxTotal *= operands[i];
-                    runningMinTotal += operands[i];
-                }
-            }
-
-            return (runningMinTotal, runningMaxTotal);
-        }
 
     }
 }
