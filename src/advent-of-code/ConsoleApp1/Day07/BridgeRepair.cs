@@ -54,22 +54,6 @@ namespace ConsoleApp1.Day07
             }
 
             return runningTotals.Any(t => t == target);
-
-
-
-            //// try and eliminate early by seeing whether we can even reach the value:
-            //var range = GetExtremeResults(operands);
-            //if (target < range.Min || range.Max < target)
-            //{
-            //    return false;
-            //}
-
-            //if (range.Min == target || range.Max == target)
-            //{
-            //    return true;
-            //}
-
-            //return null;
         }
 
         public static IEnumerable<long> IncludeNextOperand((long Value, int DecimalLength) operand, IEnumerable<long> possibleTotals, long target)
