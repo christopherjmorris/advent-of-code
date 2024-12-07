@@ -18,6 +18,13 @@ internal class GuardGallivant
         return map.VisitedSpacesCount;
     }
 
+    public static int CountObstaclesThatCauseLoops()
+    {
+        var input = File.ReadAllLines(@"Day06\input.txt");
+        var (map, startX, startY) = ParseInput(input);
+        return LoopCount(map, startX, startY, Direction.North);
+    }
+
     public static (SituationMap map, int startX, int startY) ParseInput(string[] lines)
     {
         // don't include the possible empty line at the end
@@ -48,14 +55,22 @@ internal class GuardGallivant
     }
 
 
-    public static void PredictGuardMovement(SituationMap map, int x, int y, Direction facing)
+    public static bool PredictGuardMovement(SituationMap map, int x, int y, Direction facing)
     {
+        var steps = 0;
+
         // don't forget to mark the starting square!
         map.MarkSpaceVisited(x, y);
 
         (var aheadX, var aheadY, var aheadType) = map.GetAheadCoord(x, y, facing);
         while (aheadType != SpaceType.Outside)
         {
+            if (steps++ > map.UniquePositionsCount)
+            {
+                // We've been in every position and are still not done so we must be in a loop somewhere
+                return false;
+            }
+
             if (aheadType == SpaceType.Obstacle)
             {
                 facing = facing.TurnRight();
@@ -70,13 +85,40 @@ internal class GuardGallivant
 
             (aheadX, aheadY, aheadType) = map.GetAheadCoord(x, y, facing);
         }
+
+        return true;
+    }
+
+    public static int LoopCount(SituationMap baseMap, int startX, int startY, Direction facing)
+    {
+        return GetCandidateMaps(baseMap, startX, startY)
+            .Count(map => !PredictGuardMovement(map, startX, startY, facing));
+    }
+
+    public static IEnumerable<SituationMap> GetCandidateMaps(SituationMap baseMap, int startX, int startY)
+    {
+        for (int x = 0; x < baseMap.Width; x++)
+        for (int y = 0; y < baseMap.Width; y++)
+        {
+            if (baseMap.ObstacleExistsAt(x, y))
+            {
+                continue;
+            }
+
+            if (startX == x && startY == y)
+            {
+                continue;
+            }
+
+            yield return baseMap.MapWithAddedObstacleAt(x, y);
+        }
     }
 }
 
 internal class SituationMap
 {
-    private int _width;
-    private int _height;
+    private readonly int _width;
+    private readonly int _height;
     private List<int> _obstacleIndexes = new();
     private List<int> _visitedSpaces = new();
 
@@ -86,6 +128,7 @@ internal class SituationMap
         _height = height;
     }
 
+    public int UniquePositionsCount => _width * _height * 4;
     public void AddObstacle(int x, int y)
     {
         _obstacleIndexes.Add(GetCoordIndex(x, y));
@@ -111,6 +154,23 @@ internal class SituationMap
     }
 
     public int VisitedSpacesCount => _visitedSpaces.Count;
+
+    public int Width => _width;
+
+    public int Height => _height;
+
+    public bool ObstacleExistsAt(int x, int y)
+    {
+        return _obstacleIndexes.Contains(GetCoordIndex(x, y));
+    }
+
+    public SituationMap MapWithAddedObstacleAt(int x, int y)
+    {
+        var newMap = new SituationMap(_width, _height);
+        newMap._obstacleIndexes.AddRange(_obstacleIndexes);
+        newMap.AddObstacle(x, y);
+        return newMap;
+    }
 
     private int GetCoordIndex(int x, int y)
     {

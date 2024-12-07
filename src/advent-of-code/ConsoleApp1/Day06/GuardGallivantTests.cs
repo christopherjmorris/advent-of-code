@@ -30,4 +30,11 @@ internal class GuardGallivantTests
         GuardGallivant.PredictGuardMovement(map, startX, startY, Direction.North);
         Assert.That(map.VisitedSpacesCount, Is.EqualTo(41));
     }
+
+    [Test]
+    public void CountLoops()
+    {
+        var (map, startX, startY) = GuardGallivant.ParseInput(example);
+        Assert.That(GuardGallivant.LoopCount(map, startX, startY, Direction.North), Is.EqualTo(6));
+    }
 }
