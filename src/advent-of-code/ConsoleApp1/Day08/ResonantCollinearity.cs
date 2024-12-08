@@ -53,6 +53,11 @@ internal class Vector
         _deltaY = deltaY;
     }
 
+    public static Vector operator *(Vector v, int i)
+    {
+        return new Vector(v._deltaX * i, v._deltaY * i);
+    }
+
     public TResult Apply<TResult>(Func<int, int, TResult> func)
     {
         return func(_deltaX, _deltaY);
@@ -64,6 +69,25 @@ internal class ResonantCollinearity
     {
         yield return a + (a - b);
         yield return b + (b - a);
+    }
+
+    public static IEnumerable<Location> GetAntinodesPartTwo(Location l1, Location l2, int width, int height)
+    {
+        // Do we need to handle non-integer amount of vector intersecting with grid?
+        var v = l2 - l1;
+        var a = 0;
+        while ((l1 + (v * a)).WithinArea(width, height))
+        {
+            yield return l1 + (v * a);
+            a++;
+        }
+
+        a = -1;
+        while ((l1 + (v * a)).WithinArea(width, height))
+        {
+            yield return l1 + (v * a);
+            a--;
+        }
     }
 
     public static (int width, int height, IEnumerable<Location[]> locationLists) ParseInput(string[] input)
@@ -109,7 +133,9 @@ internal class ResonantCollinearity
         var antinodes = antennaLocationsByFreq
             .SelectMany(locations =>
                 GetLocationPairs(locations)
-                    .SelectMany(pair => GetAntinodes(pair.a, pair.b).Where(l => l.WithinArea(width, height)))).ToArray();
+                    //.SelectMany(pair => GetAntinodes(pair.a, pair.b).Where(l => l.WithinArea(width, height))));
+                    .SelectMany(pair => GetAntinodesPartTwo(pair.a, pair.b, width, height)));
+
         return antinodes
             .DistinctBy(l => l.GetIndexWithinArea(width, height))
             .Count();
@@ -121,4 +147,5 @@ internal class ResonantCollinearity
         var (width, height, antennaLocationsByFreq) = ParseInput(input);
         return CountUniqueAntinodes(width, height, antennaLocationsByFreq);
     }
+
 }
