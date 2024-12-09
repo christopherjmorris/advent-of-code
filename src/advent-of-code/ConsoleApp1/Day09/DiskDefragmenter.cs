@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -71,10 +72,14 @@ namespace ConsoleApp1.Day09
 
                 // Advance the start pointer (over all blocks)
                 startWithinBlockPointer += 1;
-                if (startWithinBlockPointer == diskmap[startBlockPointer])
+                if (startWithinBlockPointer >= diskmap[startBlockPointer])
                 {
                     // advance to next block
-                    startBlockPointer += 1;
+                    do
+                    {
+                        startBlockPointer += 1;
+                    } while (diskmap[startBlockPointer] == 0);
+                    
                     startWithinBlockPointer = 0;
                 }
             }
@@ -83,7 +88,11 @@ namespace ConsoleApp1.Day09
         public static long CalculateChecksum(IEnumerable<int> fileIds)
         {
             return fileIds
-                .Select((fileId, position) => (long)fileId * (long)position)
+                .Select((fileId, position) =>
+                {
+                    Console.WriteLine($"{position} * {fileId} = {position * fileId}");
+                    return (long)fileId * (long)position;
+                })
                 .Sum();
         }
 
