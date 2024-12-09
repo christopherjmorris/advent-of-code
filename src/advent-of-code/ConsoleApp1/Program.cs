@@ -1,4 +1,4 @@
 ﻿
 
-Console.WriteLine(ConsoleApp1.Day08.ResonantCollinearity.PartOne());
+Console.WriteLine(ConsoleApp1.Day09.DiskDefragmenter.GetChecksumPartOne());
 
