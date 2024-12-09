@@ -13,13 +13,24 @@ namespace ConsoleApp1.Day09
         {
             var input = File.ReadAllLines(@"Day09\input.txt")[0];
             var diskmap = Parse(input);
-            var defragged = GetDefraggedFileIds(diskmap);
+            var compacted = GetCompactedFileIds(diskmap);
 
             //foreach (var fileId in defragged.Take(20))
             //{
             //    Console.WriteLine(fileId);
             //}
             //Console.WriteLine("...");
+            var checksum = CalculateChecksum(compacted);
+
+            return checksum;
+        }
+
+        public static long GetChecksumPartTwo()
+        {
+            var input = File.ReadAllLines(@"Day09\input.txt")[0];
+            var diskmap = Parse(input);
+            var defragged = GetDefraggedFileIds(diskmap);
+
             var checksum = CalculateChecksum(defragged);
 
             return checksum;
@@ -37,7 +48,7 @@ namespace ConsoleApp1.Day09
             return map;
         }
 
-        public static IEnumerable<int> GetDefraggedFileIds(int[] diskmap)
+        public static IEnumerable<int> GetCompactedFileIds(int[] diskmap)
         {
             var startBlockPointer = 0;
             var startWithinBlockPointer = 0;
@@ -85,13 +96,83 @@ namespace ConsoleApp1.Day09
             }
         }
 
+        public static IEnumerable<int> GetDefraggedFileIds(int[] diskmap)
+        {
+            HashSet<int> movedFiles = new();
+            var startBlockPointer = 0;
+
+            var endBlockPointer = diskmap.Length - 1;
+            // Always want to look at even numbered blocks
+            if (endBlockPointer % 2 == 1)
+            { endBlockPointer -= 1; }
+
+            while (startBlockPointer <= endBlockPointer)
+            {
+                if (startBlockPointer % 2 == 0)
+                {
+                    // We are in a file block at the start pointer:
+                    // Have we previously moved this file? If so it is empty space, otherwise it is the file
+                    // return the entire file or space as appropriate
+                    // then advance the pointer appropriately
+
+                    var fileIdOrEmptyFile = movedFiles.Contains(startBlockPointer) ? -1 : startBlockPointer / 2;
+                    foreach (var fileId in Enumerable.Repeat(fileIdOrEmptyFile, diskmap[startBlockPointer]))
+                    { yield return fileId; }
+
+                    startBlockPointer += 1;
+                }
+                else
+                {
+                    // we are within an empty block,
+
+                    // We need to find the first file from the end up to our start pointer that
+                    // a) hasn't already been moved and
+                    // b) fits in the remaining space of this empty block
+                    // We will need to return that file and mark it as moved,
+                    // then update the remaining space and then continue searching FROM THIS POINT
+
+                    // I think this will match what would happen in the materialized reality,
+                    // because it doesn't create the space of the moved file, which is good because they would only be further considered by
+                    // files later in the file which would actually find their space before that file had been moved
+
+                    // I don't think we need to move our endpointer, as that will be handled by whether the file has been moved or not :/
+
+                    var fileSearchPointer = endBlockPointer;
+                    var spaceRemainingInFreeBlock = diskmap[startBlockPointer];
+                    while (fileSearchPointer > startBlockPointer && spaceRemainingInFreeBlock > 0)
+                    {
+                        if (!movedFiles.Contains(fileSearchPointer))
+                        {
+                            if (diskmap[fileSearchPointer] <= spaceRemainingInFreeBlock)
+                            {
+                                foreach (var fileId in Enumerable.Repeat(fileSearchPointer / 2, diskmap[fileSearchPointer]))
+                                { yield return fileId; }
+
+                                spaceRemainingInFreeBlock -= diskmap[fileSearchPointer];
+
+                                movedFiles.Add(fileSearchPointer);
+                            }
+                        }
+
+                        fileSearchPointer -= 2;
+                    }
+
+                    // Nothing fits in the remaining space so it will be empty
+                    foreach (var empty in Enumerable.Repeat(-1, spaceRemainingInFreeBlock))
+                    { yield return empty; }
+
+                    startBlockPointer += 1;
+                }
+            }
+        }
+
         public static long CalculateChecksum(IEnumerable<int> fileIds)
         {
             return fileIds
                 .Select((fileId, position) =>
                 {
-                    Console.WriteLine($"{position} * {fileId} = {position * fileId}");
-                    return (long)fileId * (long)position;
+                    //Console.WriteLine($"{position} * {fileId} = {position * fileId}");
+                    return fileId < 0 ? 0L : (long)fileId * (long)position;
                 })
                 .Sum();
         }
