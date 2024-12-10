@@ -26,7 +26,25 @@ internal class HoofItTests
     {
         var map = Grid.ParseFromStringArray(ExampleOne);
 
-        Assert.That(HoofIt.FindTrailendsAccessibleFromTrailheads(map), Is.EqualTo(2));
+        Assert.That(HoofIt.FindTotalScoreAndRating(map).score, Is.EqualTo(2));
     }
 
+    private static string[] PartTwoExampleOne = new[]
+    {
+        ".....0.",
+        "..4321.",
+        "..5..2.",
+        "..6543.",
+        "..7..4.",
+        "..8765.",
+        "..9....",
+    };
+
+    [Test]
+    public void TestPartTwoExampleOne_Rating()
+    {
+        var map = Grid.ParseFromStringArray(PartTwoExampleOne);
+
+        Assert.That(HoofIt.FindTotalScoreAndRating(map).rating, Is.EqualTo(3));
+    }
 }

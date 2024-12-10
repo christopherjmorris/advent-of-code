@@ -12,14 +12,17 @@ namespace ConsoleApp1.Day10
 {
     internal class HoofIt
     {
-        public static int PartOne()
+        public static void GetScoreAndRating()
         {
             var map = Grid.ParseFromFile(@"Day10\input.txt");
 
-            return FindTrailendsAccessibleFromTrailheads(map);
+            var result = FindTotalScoreAndRating(map);
+            Console.WriteLine("Score: {0}", result.score);
+            Console.WriteLine("Rating: {0}", result.rating);
         }
 
-        public static int FindTrailendsAccessibleFromTrailheads(Grid map)
+
+        public static (int score, int rating) FindTotalScoreAndRating(Grid map)
         {
             Dictionary<int, int[]> trailendsAccessible = new ();
             string trail = "0123456789";
@@ -51,8 +54,7 @@ namespace ConsoleApp1.Day10
 
                                 return Enumerable.Empty<int>();
                             })
-                            .Distinct()
-                            .ToArray();
+                            .ToArray();  // Keep all copies of the trail ends, as these will count the distinct routes for the rating, and we can de-dupe them later to get score
                         if (accessibleFromHere.Length > 0)
                         {
                             trailendsAccessible.Add(map.IndexFromCoord(x, y), accessibleFromHere);
@@ -61,12 +63,13 @@ namespace ConsoleApp1.Day10
                 });
             }
 
-            var runningTotal = 0;
+            var runningTotalScore = 0;
+            var runningTotalRating = 0;
             map.ForEachCell((x, y, elevation) =>
             {
                 if (elevation.SequenceEqual(trail.AsSpan(0, 1)))
                 {
-                    runningTotal += map
+                    var reachableTrailends = map
                         .SelectManyFromAdjacentsTo(x, y, (neighbourX, neighbourY, neighbourElevation) =>
                         {
                             if (neighbourElevation.SequenceEqual(trail.AsSpan(1, 1))
@@ -77,13 +80,16 @@ namespace ConsoleApp1.Day10
                             }
 
                             return Enumerable.Empty<int>();
-                        })
+                        }).ToArray();
+
+                    runningTotalScore += reachableTrailends
                         .Distinct()
                         .Count();
+                    runningTotalRating += reachableTrailends.Length;
                 }
             });
 
-            return runningTotal;
+            return (runningTotalScore, runningTotalRating);
         }
     }
 }
