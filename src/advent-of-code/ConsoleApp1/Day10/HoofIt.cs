@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -31,16 +32,16 @@ namespace ConsoleApp1.Day10
                 }
             });
 
-            for (var height = 8; height > 0; height--)
+            for (var targetElevation = 8; targetElevation > 0; targetElevation--)
             {
-                map.ForeachLocation((x, y, elevation) =>
+                map.ForeachLocation((x, y, currentElevation) =>
                 {
-                    if (elevation.SequenceEqual(trail.AsSpan(height, 1)))
+                    if (currentElevation.SequenceEqual(trail.AsSpan(targetElevation, 1)))
                     {
                         var accessibleFromHere = map
                             .SelectManyFromEachAdjacent(x, y, (neighbourX, neighbourY, neighbourElevation) =>
                             {
-                                if (neighbourElevation.SequenceEqual(trail.AsSpan(height + 1, 1))
+                                if (neighbourElevation.SequenceEqual(trail.AsSpan(targetElevation + 1, 1))
                                     && trailendsAccessible.TryGetValue(map.IndexFromCoord(neighbourX, neighbourY),
                                         out var trailendsAccessibleFromNeighbour))
                                 {
@@ -135,22 +136,22 @@ namespace ConsoleApp1.Day10
 
         private IEnumerable<(int, int)> GetAdjacents(int x, int y)
         {
-            if (x > 0)
+            if (0 < x)
             {
                 yield return (x - 1, y);
             }
 
-            if (_width < x + 1)
+            if (x + 1 < _width)
             {
                 yield return (x + 1, y);
             }
 
-            if (y > 0)
+            if (0 < y)
             {
                 yield return (x, y - 1);
             }
 
-            if (_height > y + 1)
+            if (y + 1 < _height)
             {
                 yield return (x, y + 1);
             }
