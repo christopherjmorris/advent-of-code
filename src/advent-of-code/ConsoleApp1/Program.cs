@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day10.HoofIt.GetScoreAndRating();
+ConsoleApp1.Day11.PlutonianPebbles.PartOne();
 
