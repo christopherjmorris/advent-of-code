@@ -8,6 +8,8 @@ namespace ConsoleApp1.Day11
 {
     internal class PlutonianPebbles
     {
+        private readonly Dictionary<long, Dictionary<int, long>> _cache = new();
+
         public static void PartOne()
         {
             // We don't need to worry about preserving the order for part one
@@ -15,6 +17,74 @@ namespace ConsoleApp1.Day11
             var stones = input.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(long.Parse);
 
             Console.WriteLine(CountStonesAfterNGenerations(stones, 25));
+        }
+
+        public static void PartTwo()
+        {
+            // can't enumerate all the stones :(
+
+            var input = File.ReadAllText(@"Day11\input.txt");
+            var stones = input.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(long.Parse);
+
+            var pebbles = new PlutonianPebbles();
+            var countStones = pebbles.CountStonesAfterNGenerationsRecursiveWithPruning(stones, 75);
+
+            Console.WriteLine(countStones);
+        }
+
+        private long CountStonesAfterNGenerationsRecursiveWithPruning(IEnumerable<long> stones, int generations)
+        {
+            return stones.Sum(stone => CountSingleStoneAfterNGenerationsRecursiveWithPruning(stone, generations));
+        }
+
+        private long CountSingleStoneAfterNGenerationsRecursiveWithPruning(long stone, int generations)
+        {
+            // Terminate the recursion when there are no more generations
+            if (generations == 0)
+            {
+                return 1;
+            }
+
+            if (!_cache.TryGetValue(stone, out var countByGeneration))
+            {
+                countByGeneration = new Dictionary<int, long>();
+                _cache.Add(stone, countByGeneration);
+            }
+
+            // Prune the tree if we've already calculated this number of generations for the stone previously
+            if (!countByGeneration.TryGetValue(generations, out var stoneCount))
+            {
+                // Else do the rules but recurse instead of simulating the automata, and cache the value
+                if (stone == 0)
+                {
+                    stoneCount = CountSingleStoneAfterNGenerationsRecursiveWithPruning(1, generations - 1);
+                }
+                else
+                {
+                    var stoneAsString = stone.ToString();
+                    var stoneLength = stoneAsString.Length;
+                    if (stoneLength % 2 == 0)
+                    {
+                        var leftStone = long.Parse(stoneAsString.Substring(0, stoneLength / 2));
+                        var rightStone = long.Parse(stoneAsString.Substring(stoneLength / 2));
+
+                        stoneCount = CountSingleStoneAfterNGenerationsRecursiveWithPruning(leftStone, generations - 1)
+                                     + CountSingleStoneAfterNGenerationsRecursiveWithPruning(rightStone,
+                                         generations - 1);
+                    }
+                    else
+                    {
+                        var nextGen = stone * 2024;
+                        if (nextGen < 0) { Console.WriteLine("OVERFLOW!");}
+                        stoneCount =
+                            CountSingleStoneAfterNGenerationsRecursiveWithPruning(nextGen, generations - 1);
+                    }
+                }
+
+                countByGeneration.Add(generations, stoneCount);
+            }
+
+            return stoneCount;
         }
 
         private static int CountStonesAfterNGenerations(IEnumerable<long> stones, int generations)
