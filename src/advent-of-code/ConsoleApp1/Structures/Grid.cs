@@ -30,7 +30,7 @@ public class Grid
         return y * _width + x;
     }
 
-    public void ForEachCell(Action<int, int, ReadOnlySpan<char>> action)
+    public void ForEachCell(Action<int, int, char> action)
     {
         for (int y = 0; y < _height; y++)
             for (int x = 0; x < _width; x++)
@@ -39,7 +39,47 @@ public class Grid
             }
     }
 
-    public IEnumerable<T> SelectManyFromAdjacentsTo<T>(int x, int y, Func<int, int, ReadOnlySpan<char>, IEnumerable<T>> func)
+    public void ForEachAdjacent(int x, int y, Action<int, int, char> onCell, Action onOutsideGrid)
+    {
+        if (0 < x)
+        {
+            onCell(x - 1, y, GetAt(x - 1, y));
+        }
+        else
+        {
+            onOutsideGrid();
+        }
+
+        if (x + 1 < _width)
+        {
+            onCell(x + 1, y, GetAt(x + 1, y));
+        }
+        else
+        {
+            onOutsideGrid();
+        }
+
+        if (0 < y)
+        {
+            onCell(x, y - 1, GetAt(x, y - 1));
+        }
+        else
+        {
+            onOutsideGrid();
+        }
+
+        if (y + 1 < _height)
+        {
+            onCell(x, y + 1, GetAt(x, y + 1));
+        }
+        else
+        {
+            onOutsideGrid();
+        }
+
+    }
+
+    public IEnumerable<T> SelectManyFromAdjacentsTo<T>(int x, int y, Func<int, int, char, IEnumerable<T>> func)
     {
         return GetAdjacents(x, y)
             .SelectMany(neighbour => func(neighbour.X, neighbour.Y, GetAt(neighbour.X, neighbour.Y)));
@@ -53,8 +93,8 @@ public class Grid
         if (y + 1 < _height) { yield return (x, y + 1); }
     }
 
-    public ReadOnlySpan<char> GetAt(int x, int y)
+    public char GetAt(int x, int y)
     {
-        return _input[y].AsSpan(x, 1);
+        return _input[y].AsSpan(x, 1)[0];
     }
 }
