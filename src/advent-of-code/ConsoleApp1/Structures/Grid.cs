@@ -1,4 +1,6 @@
-﻿namespace ConsoleApp1.Structures;
+﻿using System.Data;
+
+namespace ConsoleApp1.Structures;
 
 public class Grid
 {
@@ -96,5 +98,11 @@ public class Grid
     public char GetAt(int x, int y)
     {
         return _input[y].AsSpan(x, 1)[0];
+    }
+
+    public bool ContainsCoord(int x, int y)
+    {
+        return 0 <= x && x < _width
+                      && 0 <= y && y < _height;
     }
 }

@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day12.GardenGroups.PartOne();
+ConsoleApp1.Day12.GardenGroups.PartTwo();
 
