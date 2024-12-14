@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -96,14 +98,14 @@ internal class RestroomRedoubt
                 robbie.Step();
             }
 
-            RenderRobots(robbies, AreaWidth, AreaHeight, stepCount);
+            RenderRobotsToFile(robbies, AreaWidth, AreaHeight, stepCount);
 
             Console.WriteLine();
-            var input = Console.ReadLine();
-            if (input.Length > 0)
-            {
-                keepStepping = false;
-            }
+            //var input = Console.ReadLine();
+            //if (input.Length > 0)
+            //{
+            //    keepStepping = false;
+            //}
         }
 
     }
@@ -133,6 +135,35 @@ internal class RestroomRedoubt
             Console.WriteLine();
         }
         Console.ResetColor();
+    }
+
+    public static void RenderRobotsToFile(IEnumerable<MovableRobot> robbies, int width, int height, int stepCount)
+    {
+        var filename = $"day14-step{stepCount:D5}.bmp";
+        if (File.Exists(filename))
+        {
+            return;
+        }
+        using (var image = new Bitmap(width, height))
+        {
+            var groups = robbies.GroupBy(r => r.PositionIndex).ToDictionary(g => g.Key, g => g.Count());
+
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                var pos = y * width + x;
+                if (groups.TryGetValue(pos, out var count))
+                {
+                    image.SetPixel(x, y, Color.Lime);
+                }
+                else
+                {
+                    image.SetPixel(x, y, Color.Black);
+                }
+            }
+
+            image.Save(filename, ImageFormat.Bmp);
+        }
     }
 }
 
