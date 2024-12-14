@@ -31,20 +31,25 @@ internal class RestroomRedoubt
         }
     }
 
-    public static (int xPos, int yPos) GetPositionAfter100(Robot robbie)
+    public static (int xPos, int yPos) GetPosition(Robot robbie, int seconds, int width, int height)
     {
+        var newX = (robbie.XPos + seconds * robbie.XVel) % width;
+        var newY = (robbie.YPos + seconds * robbie.YVel) % height;
+        if (newX < 0) { newX += width; }
+        if (newY < 0) { newY += height; }
+
         return (
-            (robbie.XPos + 100 * robbie.XVel) % AreaWidth,
-            (robbie.YPos + 100 * robbie.YVel) % AreaHeight
+            newX,
+            newY
             );
     }
 
-    public static IEnumerable<int> GetQuadrant(int x, int y)
+    public static int GetQuadrant(int x, int y, int halfWidth, int halfHeight)
     {
-        if (x == HalfWidth) { yield break; }
-        if (y == HalfHeight) { yield break; }
+        if (x == halfWidth) { return -1; }
+        if (y == halfHeight) { return -1; }
 
-        yield return (x < HalfWidth ? 0 : 1) + 2 * (y < HalfHeight ? 0 : 1);
+        return (x < halfWidth ? 0 : 1) + 2 * (y < halfHeight ? 0 : 1);
     }
 
     public static void PartOne()
@@ -53,9 +58,8 @@ internal class RestroomRedoubt
         Console.WriteLine($"Robbies: {robbies.Count()}");
 
         var quadrants = robbies
-            .Select(GetPositionAfter100)
-            .SelectMany(position => GetQuadrant(position.xPos, position.yPos))
-            .GroupBy(quadrant => quadrant);
+            .Select(r => GetPosition(r, 100, AreaWidth, AreaHeight))
+            .GroupBy(position => GetQuadrant(position.xPos, position.yPos, HalfWidth, HalfHeight));
 
         foreach (var quadrant in quadrants)
         {
@@ -63,6 +67,7 @@ internal class RestroomRedoubt
         }
 
         var safetyFactor = quadrants
+            .Where(q => 0 <= q.Key)
             .Select(g => g.Count())
             .Aggregate(1, (accumulate, quadrantCount) => accumulate * quadrantCount);
         Console.WriteLine($"Safety factor: {safetyFactor}");
