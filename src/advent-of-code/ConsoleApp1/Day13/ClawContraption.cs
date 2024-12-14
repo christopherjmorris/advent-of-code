@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.InteropServices.Marshalling;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -9,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace ConsoleApp1.Day13;
 
-internal record ClawMachineInput(long TargetX, long TargetY, long ButtonAX, long ButtonAY, long ButtonBX, long ButtonBY);
+internal record ClawMachineInput(BigInteger TargetX, BigInteger TargetY, BigInteger ButtonAX, BigInteger ButtonAY, BigInteger ButtonBX, BigInteger ButtonBY);
 
 internal class ClawContraption
 {
@@ -25,15 +26,14 @@ internal class ClawContraption
 
     public static void PartTwo()
     {
-        var machines = ParseInput(File.ReadAllLines(@"Day13\input.txt")).Take(4).ToArray();
+        var machines = ParseInput(File.ReadAllLines(@"Day13\input.txt"))
+            .Select(CorrectUnits)
+            .Take(20)
+            ;
+            
 
-        var machinesToConsider = new ClawMachineInput[]
-        {
-            CorrectUnits(machines[1]),
-            CorrectUnits(machines[2])
-        };
-
-        var cost = machinesToConsider
+        
+        var cost = machines
             .SelectMany(MinimumCostPartTwo)
             .Sum();
 
@@ -43,8 +43,8 @@ internal class ClawContraption
     public static ClawMachineInput CorrectUnits(ClawMachineInput input)
     {
         return new ClawMachineInput(
-            input.TargetX + 10000000000000,
-            input.TargetY + 10000000000000,
+            input.TargetX + 10000000000000L,
+            input.TargetY + 10000000000000L,
             input.ButtonAX,
             input.ButtonAY,
             input.ButtonBX,
@@ -89,25 +89,42 @@ internal class ClawContraption
     }
 
 
-    public static IEnumerable<long> MinimumCostPartTwo(ClawMachineInput machine)
+    public static IEnumerable<long> MinimumCostPartTwo(ClawMachineInput machine, int index)
     {
-        var numberOfAPresses = (machine.ButtonBX * machine.TargetY - machine.ButtonBY * machine.TargetX) /
-                               (machine.ButtonBX * machine.ButtonAY - machine.ButtonBY * machine.ButtonAX);
+        //var numberOfAPresses = (machine.ButtonBX * machine.TargetY - machine.ButtonBY * machine.TargetX) /
+        //                       (machine.ButtonBX * machine.ButtonAY - machine.ButtonBY * machine.ButtonAX);
 
+        
         var numberOfBPresses = (machine.ButtonAX * machine.TargetY - machine.ButtonAY * machine.TargetX) /
                                (machine.ButtonAX * machine.ButtonBY - machine.ButtonAY * machine.ButtonBX);
 
+        var divisor = machine.ButtonAX * machine.ButtonBY - machine.ButtonAY * machine.ButtonBX;
+        var topPartForgotWhatItsCalled = machine.ButtonAX * machine.TargetY - machine.ButtonAY * machine.TargetX;
+
+
+
+
         var alternativeAPressCount = (machine.TargetX - numberOfBPresses * machine.ButtonBX) / machine.ButtonAX;
 
-        Debug.Assert(0 <= numberOfAPresses, "Number of A presses was negative!");
-        Debug.Assert(0 <= numberOfBPresses, "Number of B presses was negative!");
-        //Debug.Assert(numberOfAPresses * machine.ButtonAX + numberOfBPresses * machine.ButtonBX == machine.TargetX, "Did not match x-coordinate of target");
-        //Debug.Assert(numberOfAPresses * machine.ButtonAY + numberOfBPresses * machine.ButtonBY == machine.TargetY, "Did not match y-coordinate of target");
+        if (0 <= alternativeAPressCount
+            || 0 <= numberOfBPresses
+            || alternativeAPressCount * machine.ButtonAX + numberOfBPresses * machine.ButtonBX == machine.TargetX
+            || alternativeAPressCount * machine.ButtonAY + numberOfBPresses * machine.ButtonBY == machine.TargetY)
+        {
+            Console.WriteLine("Machine {0} not possible", index);
+            yield break;
+        }
+        //Debug.Assert(0 <= numberOfAPresses, "Number of A presses was negative!");
+        //Debug.Assert(0 <= numberOfBPresses, "Number of B presses was negative!");
+        ////Debug.Assert(numberOfAPresses * machine.ButtonAX + numberOfBPresses * machine.ButtonBX == machine.TargetX, "Did not match x-coordinate of target");
+        ////Debug.Assert(numberOfAPresses * machine.ButtonAY + numberOfBPresses * machine.ButtonBY == machine.TargetY, "Did not match y-coordinate of target");
 
-        Debug.Assert(alternativeAPressCount * machine.ButtonAX + numberOfBPresses * machine.ButtonBX == machine.TargetX, "Did not match x-coordinate of target");
-        Debug.Assert(alternativeAPressCount * machine.ButtonAY + numberOfBPresses * machine.ButtonBY == machine.TargetY, "Did not match y-coordinate of target");
+        //Debug.Assert(alternativeAPressCount * machine.ButtonAX + numberOfBPresses * machine.ButtonBX == machine.TargetX, "Did not match x-coordinate of target");
+        //Debug.Assert(alternativeAPressCount * machine.ButtonAY + numberOfBPresses * machine.ButtonBY == machine.TargetY, "Did not match y-coordinate of target");
 
-        yield return numberOfAPresses * 3 + numberOfBPresses;
+        var cost = alternativeAPressCount * 3 + numberOfBPresses;
+        Console.WriteLine("Machine {0} cost: {1}", index, cost);
+        yield return (long)cost;
     }
 
     public static IEnumerable<long> MinimumCost(ClawMachineInput machine)
@@ -151,7 +168,7 @@ internal class ClawContraption
 
             var thisCombinationCost = 3 * aPressCount + bPressesToLineUpX;
 
-            minCost = minCost.HasValue ? Math.Min(minCost.Value, thisCombinationCost) : thisCombinationCost;
+            minCost = minCost.HasValue ? Math.Min(minCost.Value, (long)thisCombinationCost) : (long)thisCombinationCost;
         }
 
         if (minCost.HasValue)
