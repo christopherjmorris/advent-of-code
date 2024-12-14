@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day14.RestroomRedoubt.PartOne();
+ConsoleApp1.Day14.RestroomRedoubt.PartTwo();
 

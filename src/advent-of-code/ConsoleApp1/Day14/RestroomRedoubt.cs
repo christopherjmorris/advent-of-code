@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using ConsoleApp1.Structures;
 
 namespace ConsoleApp1.Day14;
 
@@ -30,6 +31,8 @@ internal class RestroomRedoubt
             }
         }
     }
+
+    
 
     public static (int xPos, int yPos) GetPosition(Robot robbie, int seconds, int width, int height)
     {
@@ -72,6 +75,99 @@ internal class RestroomRedoubt
             .Aggregate(1, (accumulate, quadrantCount) => accumulate * quadrantCount);
         Console.WriteLine($"Safety factor: {safetyFactor}");
     }
+
+    public static void PartTwo()
+    {
+        var robbies = 
+            Parse(File.ReadAllLines(@"Day14\input.txt"))
+                .Select(state => new MovableRobot(state, AreaWidth, AreaHeight))
+                .ToArray();
+
+        bool keepStepping = true;
+        var stepCount = 0;
+
+        RenderRobots(robbies, AreaWidth, AreaHeight, stepCount);
+
+        while (keepStepping)
+        {
+            stepCount++;
+            foreach (var robbie in robbies)
+            {
+                robbie.Step();
+            }
+
+            RenderRobots(robbies, AreaWidth, AreaHeight, stepCount);
+
+            Console.WriteLine();
+            var input = Console.ReadLine();
+            if (input.Length > 0)
+            {
+                keepStepping = false;
+            }
+        }
+
+    }
+
+    public static void RenderRobots(IEnumerable<MovableRobot> robbies, int width, int height, int stepCount)
+    {
+        Console.WriteLine($"Step {stepCount}");
+        Console.WriteLine();
+
+        var groups = robbies.GroupBy(r => r.PositionIndex).ToDictionary(g => g.Key, g => g.Count());
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                var pos = y * width + x;
+                if (groups.TryGetValue(pos, out var count))
+                {
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.Write(count < 10 ? count : "*");
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.DarkGray;
+                    Console.Write('.');
+                }
+            }
+            Console.WriteLine();
+        }
+        Console.ResetColor();
+    }
 }
 
 internal record Robot(int XPos, int YPos, int XVel, int YVel);
+
+internal class MovableRobot
+{
+    private readonly Robot _initialState;
+    private readonly int _width;
+    private readonly int _height;
+    private int _x;
+    private int _y;
+
+    public MovableRobot(Robot initialState, int areaWidth, int areaHeight)
+    {
+        _initialState = initialState;
+        _width = areaWidth;
+        _height = areaHeight;
+
+        _x = initialState.XPos;
+        _y = initialState.YPos;
+
+    }
+
+    public int PositionIndex => _y * _width + _x;
+
+    public void Step()
+    {
+        var newX = (_x + _initialState.XVel) % _width;
+        var newY = (_y + _initialState.YVel) % _height;
+        if (newX < 0) { newX += _width; }
+        if (newY < 0) { newY += _height; }
+
+        _x = newX;
+        _y = newY;
+
+    }
+}
