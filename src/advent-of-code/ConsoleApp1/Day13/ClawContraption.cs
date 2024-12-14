@@ -27,12 +27,8 @@ internal class ClawContraption
     public static void PartTwo()
     {
         var machines = ParseInput(File.ReadAllLines(@"Day13\input.txt"))
-            .Select(CorrectUnits)
-            .Take(20)
-            ;
-            
+            .Select(CorrectUnits);
 
-        
         var cost = machines
             .SelectMany(MinimumCostPartTwo)
             .Sum();
@@ -91,38 +87,23 @@ internal class ClawContraption
 
     public static IEnumerable<long> MinimumCostPartTwo(ClawMachineInput machine, int index)
     {
-        //var numberOfAPresses = (machine.ButtonBX * machine.TargetY - machine.ButtonBY * machine.TargetX) /
-        //                       (machine.ButtonBX * machine.ButtonAY - machine.ButtonBY * machine.ButtonAX);
+        var numberOfAPresses = (machine.ButtonBX * machine.TargetY - machine.ButtonBY * machine.TargetX) /
+                               (machine.ButtonBX * machine.ButtonAY - machine.ButtonBY * machine.ButtonAX);
 
-        
+
         var numberOfBPresses = (machine.ButtonAX * machine.TargetY - machine.ButtonAY * machine.TargetX) /
                                (machine.ButtonAX * machine.ButtonBY - machine.ButtonAY * machine.ButtonBX);
 
-        var divisor = machine.ButtonAX * machine.ButtonBY - machine.ButtonAY * machine.ButtonBX;
-        var topPartForgotWhatItsCalled = machine.ButtonAX * machine.TargetY - machine.ButtonAY * machine.TargetX;
-
-
-
-
-        var alternativeAPressCount = (machine.TargetX - numberOfBPresses * machine.ButtonBX) / machine.ButtonAX;
-
-        if (0 <= alternativeAPressCount
-            || 0 <= numberOfBPresses
-            || alternativeAPressCount * machine.ButtonAX + numberOfBPresses * machine.ButtonBX == machine.TargetX
-            || alternativeAPressCount * machine.ButtonAY + numberOfBPresses * machine.ButtonBY == machine.TargetY)
+        if (numberOfAPresses < 0
+            || numberOfBPresses < 0
+            || (numberOfAPresses * machine.ButtonAX + numberOfBPresses * machine.ButtonBX != machine.TargetX)
+            || (numberOfAPresses * machine.ButtonAY + numberOfBPresses * machine.ButtonBY != machine.TargetY))
         {
             Console.WriteLine("Machine {0} not possible", index);
             yield break;
         }
-        //Debug.Assert(0 <= numberOfAPresses, "Number of A presses was negative!");
-        //Debug.Assert(0 <= numberOfBPresses, "Number of B presses was negative!");
-        ////Debug.Assert(numberOfAPresses * machine.ButtonAX + numberOfBPresses * machine.ButtonBX == machine.TargetX, "Did not match x-coordinate of target");
-        ////Debug.Assert(numberOfAPresses * machine.ButtonAY + numberOfBPresses * machine.ButtonBY == machine.TargetY, "Did not match y-coordinate of target");
 
-        //Debug.Assert(alternativeAPressCount * machine.ButtonAX + numberOfBPresses * machine.ButtonBX == machine.TargetX, "Did not match x-coordinate of target");
-        //Debug.Assert(alternativeAPressCount * machine.ButtonAY + numberOfBPresses * machine.ButtonBY == machine.TargetY, "Did not match y-coordinate of target");
-
-        var cost = alternativeAPressCount * 3 + numberOfBPresses;
+        var cost = numberOfAPresses * 3 + numberOfBPresses;
         Console.WriteLine("Machine {0} cost: {1}", index, cost);
         yield return (long)cost;
     }
