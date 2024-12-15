@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing.Text;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Text;
@@ -64,9 +65,213 @@ internal class WarehouseWoesTests
             DisplayWarehouseState(state);
         }
 
-        Assert.That(state.RenderState(), Is.EquivalentTo(ExampleOneFinalState));
+        Assert.That(state.RenderState(), Is.EqualTo(ExampleOneFinalState));
         
         Assert.That(state.FindAllBoxesGpsValue().Sum(), Is.EqualTo(2028));
+    }
+
+
+    [Test]
+    public void WarehouseTwo_HorizontalPushLeftwards_NothingAhead()
+    {
+        var initialState = new[]
+        {
+            "##########",
+            "##......##",
+            "##..@...##",
+            "##########"
+        };
+        var expectedState = new[]
+        {
+            "##########",
+            "##......##",
+            "##.@....##",
+            "##########"
+        };
+
+        var state = WarehouseWoes.ParseMapTwoFromStringArray(initialState, 10, 4);
+        state.AttemptHorizontalMove(-1);
+
+        Assert.That(state.RenderState(), Is.EqualTo(expectedState));
+    }
+
+    [Test]
+    public void WarehouseTwo_HorizontalPushRightwards_NothingAhead()
+    {
+        var initialState = new[]
+        {
+            "##########",
+            "##......##",
+            "##..@...##",
+            "##########"
+        };
+        var expectedState = new[]
+        {
+            "##########",
+            "##......##",
+            "##...@..##",
+            "##########"
+        };
+
+        var state = WarehouseWoes.ParseMapTwoFromStringArray(initialState, 10, 4);
+        state.AttemptHorizontalMove(1);
+
+        Assert.That(state.RenderState(), Is.EqualTo(expectedState));
+    }
+
+    [Test]
+    public void WarehouseTwo_HorizontalPushLeftwards_OneBoxAhead()
+    {
+        var initialState = new[]
+        {
+            "##########",
+            "##......##",
+            "##..[]@.##",
+            "##########"
+        };
+        var expectedState = new[]
+        {
+            "##########",
+            "##......##",
+            "##.[]@..##",
+            "##########"
+        };
+
+        var state = WarehouseWoes.ParseMapTwoFromStringArray(initialState, 10, 4);
+        state.AttemptHorizontalMove(-1);
+
+        Assert.That(state.RenderState(), Is.EqualTo(expectedState));
+    }
+
+    [Test]
+    public void WarehouseTwo_HorizontalPushRightwards_OneBoxAhead()
+    {
+        var initialState = new[]
+        {
+            "##########",
+            "##......##",
+            "##..@[].##",
+            "##########"
+        };
+        var expectedState = new[]
+        {
+            "##########",
+            "##......##",
+            "##...@[]##",
+            "##########"
+        };
+
+        var state = WarehouseWoes.ParseMapTwoFromStringArray(initialState, 10, 4);
+        state.AttemptHorizontalMove(1);
+
+        Assert.That(state.RenderState(), Is.EqualTo(expectedState));
+    }
+
+
+
+    [Test]
+    public void WarehouseTwo_VerticalPushUpwards_NothingAhead()
+    {
+        var initialState = new[]
+        {
+            "##########",
+            "##......##",
+            "##..@...##",
+            "##########"
+        };
+        var expectedState = new[]
+        {
+            "##########",
+            "##..@...##",
+            "##......##",
+            "##########"
+        };
+
+        var state = WarehouseWoes.ParseMapTwoFromStringArray(initialState, 10, 4);
+        state.AttemptVerticalMove(-1);
+
+        Assert.That(state.RenderState(), Is.EqualTo(expectedState));
+    }
+
+    [Test]
+    public void WarehouseTwo_VerticalPushDownwards_NothingAhead()
+    {
+        var initialState = new[]
+        {
+            "##########",
+            "##..@...##",
+            "##......##",
+            "##########"
+        };
+        var expectedState = new[]
+        {
+            "##########",
+            "##......##",
+            "##..@...##",
+            "##########"
+        };
+
+        var state = WarehouseWoes.ParseMapTwoFromStringArray(initialState, 10, 4);
+        state.AttemptVerticalMove(1);
+
+        Assert.That(state.RenderState(), Is.EqualTo(expectedState));
+    }
+
+
+    [Test]
+    public void WarehouseTwo_VerticalPushUpwards_OneBoxAhead()
+    {
+        var initialState = new[]
+        {
+            "##########",
+            "##......##",
+            "##......##",
+            "##..[]..##",
+            "##..@...##",
+            "##########"
+        };
+        var expectedState = new[]
+        {
+            "##########",
+            "##......##",
+            "##..[]..##",
+            "##..@...##",
+            "##......##",
+            "##########"
+        };
+
+        var state = WarehouseWoes.ParseMapTwoFromStringArray(initialState, 10, 6);
+        state.AttemptVerticalMove(-1);
+
+        Assert.That(state.RenderState(), Is.EqualTo(expectedState));
+    }
+
+    [Test]
+    public void WarehouseTwo_VerticalPushUpwards_OneBoxAheadAndOneAdjacentBoxNotMoving()
+    {
+        var initialState = new[]
+        {
+            "##########",
+            "##......##",
+            "##......##",
+            "##..[]..##",
+            "##..@[].##",
+            "##########"
+        };
+        var expectedState = new[]
+        {
+            "##########",
+            "##......##",
+            "##..[]..##",
+            "##..@...##",
+            "##...[].##",
+            "##########"
+        };
+
+        var state = WarehouseWoes.ParseMapTwoFromStringArray(initialState, 10, 6);
+        state.AttemptVerticalMove(-1);
+
+        Assert.That(state.RenderState(), Is.EqualTo(expectedState));
     }
 
 }

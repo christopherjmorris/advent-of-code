@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day15.WarehouseWoes.PartOne();
+ConsoleApp1.Day15.WarehouseWoes.PartTwo();
 
