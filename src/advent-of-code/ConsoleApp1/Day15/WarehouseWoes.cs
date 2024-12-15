@@ -106,7 +106,7 @@ internal class WarehouseState
         // are there boxes ahead of us?
         var boxCount = 0;
         var firstNonBoxX = _robotX + vecX;
-        var firstNonBoxY = _robotX + vecY;
+        var firstNonBoxY = _robotY + vecY;
         while (_warehouse[firstNonBoxX, firstNonBoxY] == 'O')
         {
             boxCount += 1;
