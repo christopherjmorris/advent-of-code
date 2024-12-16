@@ -27,9 +27,20 @@ public class Grid
         _height = height;
     }
 
+    public int CellCount => _width * _height;
+
+    public int Width => _width;
+
+    public int Height => _height;
+
     public int IndexFromCoord(int x, int y)
     {
         return y * _width + x;
+    }
+
+    public (int x, int y) CoordFromIndex(int index)
+    {
+        return (index % _width, index / _width);
     }
 
     public void ForEachCell(Action<int, int, char> action)
