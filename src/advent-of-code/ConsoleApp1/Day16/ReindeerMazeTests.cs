@@ -35,8 +35,9 @@ internal class ReindeerMazeTests
     {
         var maze = Grid.ParseFromStringArray(ExampleOne);
 
-        var minimumCost = ReindeerMaze.MinimumCost(maze, 1, 13, 13, 1);
+        var minimumCostToHorizontal = ReindeerMaze.MinimumCost(maze, out var distances1, maze.IndexFromCoord(1, 13), maze.IndexFromCoord(13, 1));
+        var minimumCostToVertical = ReindeerMaze.MinimumCost(maze, out var distances2, maze.IndexFromCoord(1, 13), maze.IndexFromCoord(13, 1) + maze.CellCount);
 
-        Assert.That(minimumCost, Is.EqualTo(7036));
+        Assert.That(Math.Min(minimumCostToHorizontal, minimumCostToVertical), Is.EqualTo(7036));
     }
 }

@@ -12,6 +12,89 @@ internal class ReindeerMaze
 {
     public static void PartOne()
     {
+        var (maze, startX, startY, endX, endY) = ParseMaze();
+
+        var startNode = maze.IndexFromCoord(startX, startY);
+        var endNode1 = maze.IndexFromCoord(endX, endY);
+        var endNode2 = endNode1 + maze.CellCount;
+
+        var minimumCostToHorizontalNode = MinimumCost(maze, out var distances1, startNode, endNode1);
+        var minimumCostToVerticalNode = MinimumCost(maze, out var distances2, startNode, endNode2);
+        var minimumCost = Math.Min(minimumCostToHorizontalNode, minimumCostToVerticalNode);
+
+        Console.WriteLine($"Minimum cost: {minimumCost}");
+    }
+
+    public static void PartTwo()
+    {
+        var (maze, startX, startY, endX, endY) = ParseMaze();
+
+        var startNode = maze.IndexFromCoord(startX, startY);
+        var endNode1 = maze.IndexFromCoord(endX, endY);
+        var endNode2 = endNode1 + maze.CellCount;
+
+        var costOfBestRouteToHorizontalNode = MinimumCost(maze, out var distances1, startNode, endNode1);
+        var costOfBestRouteToVerticalNode = MinimumCost(maze, out var distances2, startNode, endNode2);
+        var bestRouteCost = Math.Min(costOfBestRouteToHorizontalNode, costOfBestRouteToVerticalNode);
+
+        _ = MinimumCost(maze, out var reverseDistances1, endNode1, startNode);
+        _ = MinimumCost(maze, out var reverseDistances2, endNode2, startNode);
+
+        var cellsCountOnBestRoutes = Enumerable.Range(0, maze.CellCount * 2)
+            .Where(node => distances1[node] + reverseDistances1[node] == bestRouteCost
+            || distances2[node] + reverseDistances2[node] == bestRouteCost)
+            .Select(node => node < maze.CellCount ? node : node - maze.CellCount)
+            .Distinct()
+            .Count();
+
+        Console.WriteLine($"Cells on best routes: {cellsCountOnBestRoutes}");
+
+        //List<int> cellsOnBestRoutes = new List<int>();
+        //maze.ForEachCell((x, y, c) =>
+        //{
+
+        //    var cellIndex = maze.IndexFromCoord(x, y);
+        //    var horizontalNode = cellIndex;
+        //    var verticalNode = cellIndex + maze.CellCount;
+
+        //    if (distances1[horizontalNode] < int.MaxValue
+        //        && CostViaNode(maze, startNode, horizontalNode, endNode1) == bestRouteCost)
+        //    {
+        //        cellsOnBestRoutes.Add(cellIndex);
+        //        return;
+        //    }
+        //    if (distances1[verticalNode] < int.MaxValue
+        //        && CostViaNode(maze, startNode, verticalNode, endNode1) == bestRouteCost)
+        //    {
+        //        cellsOnBestRoutes.Add(cellIndex);
+        //        return;
+        //    }
+        //    if (distances2[horizontalNode] < int.MaxValue
+        //        && CostViaNode(maze, startNode, horizontalNode, endNode2) == bestRouteCost)
+        //    {
+        //        cellsOnBestRoutes.Add(cellIndex);
+        //        return;
+        //    }
+        //    if (distances2[verticalNode] < int.MaxValue
+        //        && CostViaNode(maze, startNode, verticalNode, endNode2) == bestRouteCost)
+        //    {
+        //        cellsOnBestRoutes.Add(cellIndex);
+        //        return;
+        //    }
+        //});
+
+        //Console.WriteLine($"Cells on best routes: {cellsOnBestRoutes.Count}");
+    }
+
+    private static int CostViaNode(Grid maze, int startNode, int viaNode, int endNode)
+    {
+        return MinimumCost(maze, out _, startNode, viaNode)
+               + MinimumCost(maze, out _, viaNode, endNode);
+
+    }
+
+    private static (Grid maze, int startX, int startY, int endX, int endY) ParseMaze()
+    {
         var maze = Grid.ParseFromFile(@"Day16\input.txt");
         int startX = -1;
         int startY = -1;
@@ -32,13 +115,10 @@ internal class ReindeerMaze
                 endY = y;
             }
         });
-
-        var minimumCost = MinimumCost(maze, startX, startY, endX, endY);
-
-        Console.WriteLine($"Minimum cost: {minimumCost}");
+        return (maze, startX, startY, endX, endY);
     }
 
-    public static int MinimumCost(Grid maze, int startX, int startY, int endX, int endY)
+    public static int MinimumCost(Grid maze, out int[] distances, int startNode, int endNode1)
     {
         var shortestPathFound = new bool[maze.CellCount * 2];
         var distance = new int[maze.CellCount * 2];
@@ -48,26 +128,23 @@ internal class ReindeerMaze
         {
             distance[node] = int.MaxValue;
         }
-        // Set the start node (horizontal) to distance 0
-        distance[maze.IndexFromCoord(startX, startY)] = 0;
 
-        var endNode1 = maze.IndexFromCoord(endX, endY);
-        var endNode2 = endNode1 + maze.CellCount;
+        // Set the start node (horizontal) to distance 0
+        distance[startNode] = 0;
+
 
         // Djikstra's algorithm
-        while (!shortestPathFound[endNode1] && !shortestPathFound[endNode2])
+        while (!shortestPathFound[endNode1])
         {
-            // Find the node with the shortest distance that has not had its shortest path found
-            // This step looks like it might be inefficient with the current data structures - let's see
+            // Find the node with the shortest distance that has not had its shortest path found but has been reached by another considered node
             var node = Enumerable.Range(0, maze.CellCount * 2)
-                .Where(n => !shortestPathFound[n])
+                .Where(n => !shortestPathFound[n] && distance[n] < int.MaxValue)
                 .OrderBy(n => distance[n])
-                .First();
+                .FirstOrDefault();
 
-            // Need to exit early if at least one of the exit nodes has found the shortest distance and it is less than this node
-            // If you can't reach the exit node from both directions the exit on the while loop isn't enough to prevent problems
-            if ((shortestPathFound[endNode1] && distance[endNode1] < distance[node])
-                || (shortestPathFound[endNode2] && distance[endNode2] < distance[node]))
+            // The structure of the inputs means node 0 is always a wall so should not be reachable
+            // therefore a 0 here means we found no connected nodes left to consider
+            if (node == 0)
             {
                 break;
             }
@@ -106,7 +183,8 @@ internal class ReindeerMaze
             }
         }
 
-        return Math.Min(distance[endNode1], distance[endNode2]);
+        distances = distance;
+        return distance[endNode1];
     }
 
 }

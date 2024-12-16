@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day16.ReindeerMaze.PartOne();
+ConsoleApp1.Day16.ReindeerMaze.PartTwo();
 
