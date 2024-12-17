@@ -29,7 +29,7 @@ internal class Computer
     private readonly byte[] _program;
     private uint[] _registers;
     private int _instructionPointer;
-    private readonly List<long> _outputs = new();
+    private readonly List<uint> _outputs = new();
 
     public Computer(byte[] program, uint registerA, uint registerB, uint registerC)
     {
@@ -38,7 +38,7 @@ internal class Computer
         _instructionPointer = 0;
     }
 
-    public IEnumerable<long> Outputs()
+    public IEnumerable<uint> Outputs()
     {
         return _outputs;
     }
@@ -80,7 +80,7 @@ internal class Computer
                 DebugState("bxc", false, operand);
                 break;
             case 5: // out
-               _outputs.Add(Combo(operand));
+               _outputs.Add(Combo(operand) & 0x7u);
                DebugState("out", true, operand);
                 break;
             case 6: // bdv
@@ -116,5 +116,10 @@ internal class Computer
         }
 
         return _registers[operand - 4];
+    }
+
+    public uint[] GetRegisters()
+    {
+        return _registers;
     }
 }
