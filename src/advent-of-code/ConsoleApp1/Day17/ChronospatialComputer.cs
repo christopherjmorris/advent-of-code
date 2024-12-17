@@ -23,39 +23,51 @@ internal class ChronospatialComputer
     {
         var inputProgram = new byte[] { 2, 4, 1, 3, 7, 5, 4, 0, 1, 3, 0, 3, 5, 5, 3, 0 };
 
-        ulong initialRegisterA = (1uL << ((inputProgram.Length - 1) * 3)) - 1;
-        // Where we got up to searching from the beginning
-        initialRegisterA =  0x000020003200c5f2uL;
+        var possibleStartingValues = new List<ulong>();
+        TryCalculateInitialRegister(inputProgram, 0uL, possibleStartingValues, out var initialRegisterA);
 
-        var allBitsFlipped = 0xF6B75AB28CB1F4BuL;
-        //var corruptedA = 51342988uL;
-        //int bit = -1;
-
-
-        var solved = false;
-
-        while (!solved)
-
-        //for (int bit1 = 0; bit1 < 32; bit1++)
-        //for (int bit2 = bit1 + 1; bit2 < 32; bit2++)
-        //for (int bit3 = bit2 + 1; bit3 < 32; bit3++)
-        //for (int bit4 = bit3 + 1; bit4 < 32; bit4++)
-        //for (int bit5 = bit4 + 1; bit5 < 32; bit5++)
+        foreach (var possibleStartingValue in possibleStartingValues)
         {
-            initialRegisterA++;
+            Console.WriteLine($"Register A: {possibleStartingValue}");
+        }
+        
+    }
 
-            //// flip bits at position "bit1" and "bit2"
-            //initialRegisterA = corruptedA;
-            //initialRegisterA ^= 1uL << bit1;
-            //initialRegisterA ^= 1uL << bit2;
-            //initialRegisterA ^= 1uL << bit3;
-            //initialRegisterA ^= 1uL << bit4;
-            //initialRegisterA ^= 1uL << bit5;
-
-            solved = CheckIfProgramOutputsSelf(inputProgram, initialRegisterA, out _);
+    public static bool TryCalculateInitialRegister(byte[] inputProgram, ulong startingRegisterA, List<ulong> possibleStartingValues, 
+        out ulong initialRegisterA)
+    {
+        if (inputProgram.Length == 0)
+        {
+            possibleStartingValues.Add(startingRegisterA);
+            initialRegisterA = startingRegisterA;
+            return true;
         }
 
-        Console.WriteLine($"Register A: {initialRegisterA}");
+        for (ulong candidate = startingRegisterA == 0uL ? 1uL : 0uL;  candidate < 8; candidate++)
+        {
+            var candidateRegisterA = startingRegisterA << 3;
+            candidateRegisterA += candidate;
+
+            int shift = (int)candidate ^ 0b011;
+            ulong storedInC = (candidateRegisterA >> shift) & 0b111uL;
+            var output = candidate ^ storedInC;
+            if (inputProgram[^1] == output)
+            {
+               
+
+                var remainingProgram = new byte[inputProgram.Length - 1];
+                Array.Copy(inputProgram, remainingProgram, remainingProgram.Length);
+                if (TryCalculateInitialRegister(remainingProgram, candidateRegisterA, possibleStartingValues, out initialRegisterA))
+                {
+                    //initialRegisterA = candidateRegisterA;
+                    return true;
+                }
+            }
+        }
+
+        initialRegisterA = ulong.MaxValue;
+        //return true;
+        return false;
     }
 
     public static bool CheckIfProgramOutputsSelf(byte[] inputProgram, ulong initialRegisterA, out Computer computer)

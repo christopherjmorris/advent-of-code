@@ -47,4 +47,21 @@ internal class ChronospatialComputerTests
         Assert.That(checkIfProgramOutputsSelf, Is.True);
     }
 
+    [Test]
+    public void CalculateInitialRegister_PartTwo()
+    {
+        var inputProgram = new byte[] { 2, 4, 1, 3, 7, 5, 4, 0, 1, 3, 0, 3, 5, 5, 3, 0 };
+
+        var registers = new List<ulong>();
+        var tryCalculateInitialRegister = ChronospatialComputer.TryCalculateInitialRegister(inputProgram, 0uL, registers, out var initialRegisterA);
+        Assert.That(tryCalculateInitialRegister, Is.True);
+        //Assert.That(initialRegisterA, Is.EqualTo(117440uL));
+
+        var computer = new Computer(inputProgram, initialRegisterA, 0uL, 0uL);
+        while (computer.PerformNextInstruction(out _)) { }
+        Assert.That(computer.Outputs(), Is.EqualTo(inputProgram));
+        TestContext.Progress.WriteLine($"Initial Register: {initialRegisterA}");
+
+    }
+
 }
