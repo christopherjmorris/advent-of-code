@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day16.ReindeerMaze.PartTwo();
+ConsoleApp1.Day17.ChronospatialComputer.PartOne();
 
