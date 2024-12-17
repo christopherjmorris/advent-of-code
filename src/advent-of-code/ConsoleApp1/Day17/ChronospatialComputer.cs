@@ -25,41 +25,71 @@ internal class ChronospatialComputer
 
         ulong initialRegisterA = (1uL << ((inputProgram.Length - 1) * 3)) - 1;
         // Where we got up to searching from the beginning
-        initialRegisterA = 0x000020003200c5f2uL;
+        initialRegisterA =  0x000020003200c5f2uL;
+
+        var allBitsFlipped = 0xF6B75AB28CB1F4BuL;
+        //var corruptedA = 51342988uL;
+        //int bit = -1;
+
+
         var solved = false;
 
         while (!solved)
+
+        //for (int bit1 = 0; bit1 < 32; bit1++)
+        //for (int bit2 = bit1 + 1; bit2 < 32; bit2++)
+        //for (int bit3 = bit2 + 1; bit3 < 32; bit3++)
+        //for (int bit4 = bit3 + 1; bit4 < 32; bit4++)
+        //for (int bit5 = bit4 + 1; bit5 < 32; bit5++)
         {
             initialRegisterA++;
-            var computer = new Computer(inputProgram, initialRegisterA, 0u, 0u);
-            var outputs = computer.Outputs();
 
-            var keepRunning = true;
-            while (keepRunning)
-            {
-                keepRunning = computer.PerformNextInstruction(out var didOutput);
+            //// flip bits at position "bit1" and "bit2"
+            //initialRegisterA = corruptedA;
+            //initialRegisterA ^= 1uL << bit1;
+            //initialRegisterA ^= 1uL << bit2;
+            //initialRegisterA ^= 1uL << bit3;
+            //initialRegisterA ^= 1uL << bit4;
+            //initialRegisterA ^= 1uL << bit5;
 
-                if (didOutput)
-                {
-                    if (outputs.Count > inputProgram.Length)
-                    {
-                        keepRunning = false;
-                    }
-
-                    if (outputs[^1] != inputProgram[outputs.Count - 1])
-                    {
-                        keepRunning = false;
-                    }
-                }
-            }
-
-            if (outputs.SequenceEqual(inputProgram))
-            {
-                solved = true;
-            }
+            solved = CheckIfProgramOutputsSelf(inputProgram, initialRegisterA, out _);
         }
 
         Console.WriteLine($"Register A: {initialRegisterA}");
+    }
+
+    public static bool CheckIfProgramOutputsSelf(byte[] inputProgram, ulong initialRegisterA, out Computer computer)
+    {
+        bool solved = false;
+        computer = new Computer(inputProgram, initialRegisterA, 0u, 0u);
+        var outputs = computer.Outputs();
+
+        var keepRunning = true;
+        while (keepRunning)
+        {
+            keepRunning = computer.PerformNextInstruction(out var didOutput);
+
+            //if (didOutput)
+            //{
+            //    if (outputs.Count > inputProgram.Length)
+            //    {
+            //        keepRunning = false;
+            //    }
+
+            //    if (outputs[^1] != inputProgram[outputs.Count - 1])
+            //    {
+            //        keepRunning = false;
+            //    }
+            //}
+        }
+
+        if (outputs.SequenceEqual(inputProgram))
+        {
+            Console.WriteLine($"Register A: {initialRegisterA}");
+            solved = true;
+        }
+
+        return solved;
     }
 }
 
@@ -100,41 +130,41 @@ internal class Computer
         {
             case 0: // adv
                 _registers[A] >>= (int)Combo(operand);
-                //DebugState("adv", true, operand);
+                DebugState("adv", true, operand);
                 break;
             case 1: // bxl
                 _registers[B] ^= operand;
-                //DebugState("bxl", false, operand);
+                DebugState("bxl", false, operand);
                 break;
             case 2: // bst
                 _registers[B] = Combo(operand) & 0x7u;
-                //DebugState("bst", true, operand);
+                DebugState("bst", true, operand);
                 break;
             case 3: // jnz
                 if (_registers[A] != 0)
                 {
                     _instructionPointer = operand;
-                    //DebugState("jnz", false, operand);
+                    DebugState("jnz", false, operand);
                     return true;
                 }
-                //DebugState("jnz", false, operand);
+                DebugState("jnz", false, operand);
                 break;
             case 4: // bxc
                 _registers[B] ^= _registers[C];
-                //DebugState("bxc", false, operand);
+                DebugState("bxc", false, operand);
                 break;
             case 5: // out
                _outputs.Add((byte)(Combo(operand) & 0x7u));
                didOutput = true;
-               //DebugState("out", true, operand);
+               DebugState("out", true, operand);
                 break;
             case 6: // bdv
                 _registers[B] = _registers[A] >> (int)Combo(operand);
-                //DebugState("bdv", true, operand);
+                DebugState("bdv", true, operand);
                 break;
             case 7: // cdv
                 _registers[C] = _registers[A] >> (int)Combo(operand);
-                //DebugState("cdv", true, operand);
+                DebugState("cdv", true, operand);
                 break;
         }
 

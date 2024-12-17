@@ -25,4 +25,26 @@ internal class ChronospatialComputerTests
         while (computer.PerformNextInstruction(out _)) {}
         Assert.That(computer.Outputs(), Is.EqualTo(new uint[] {0u, 1u, 2u }));
     }
+
+    [TestCase(2024u, false)]
+    [TestCase(117440u, true)]
+    public void OutputsSelfChecker_ExampleOne(ulong initialRegisterA, bool expectedOutcome)
+    {
+        var program = new byte[] { 0, 3, 5, 4, 3, 0 };
+
+        Assert.That(ChronospatialComputer.CheckIfProgramOutputsSelf(program, initialRegisterA, out _), Is.EqualTo(expectedOutcome));
+    }
+
+    [TestCase(0xF6B75AB28CB1F4BuL)]
+    [TestCase(0x75AB28CB1F4BuL)]
+    public void CheckPartTwo(ulong initialRegisterA)
+    {
+        var inputProgram = new byte[] { 2, 4, 1, 3, 7, 5, 4, 0, 1, 3, 0, 3, 5, 5, 3, 0 };
+
+        var checkIfProgramOutputsSelf = ChronospatialComputer.CheckIfProgramOutputsSelf(inputProgram, initialRegisterA, out var computer);
+
+        TestContext.Progress.WriteLine($"Output: {string.Join(',', computer.Outputs())}");
+        Assert.That(checkIfProgramOutputsSelf, Is.True);
+    }
+
 }
