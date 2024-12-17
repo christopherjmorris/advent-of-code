@@ -11,12 +11,55 @@ internal class ChronospatialComputer
 {
     public static void PartOne()
     {
-        var computer = new Computer(new byte[] { 2, 4, 1, 3, 7, 5, 4, 0, 1, 3, 0, 3, 5, 5, 3, 0 }, 51342988u, 0u, 0u);
+        var computer = new Computer(new byte[] { 2, 4, 1, 3, 7, 5, 4, 0, 1, 3, 0, 3, 5, 5, 3, 0 }, 51342988uL, 0uL, 0uL);
 
-        while (computer.PerformNextInstruction()) { }
+        while (computer.PerformNextInstruction(out _)) { }
 
         Console.WriteLine($"Outputs: {string.Join(',', computer.Outputs())}");
         Console.WriteLine("Complete");
+    }
+
+    public static void PartTwo()
+    {
+        var inputProgram = new byte[] { 2, 4, 1, 3, 7, 5, 4, 0, 1, 3, 0, 3, 5, 5, 3, 0 };
+
+        ulong initialRegisterA = (1uL << ((inputProgram.Length - 1) * 3)) - 1;
+        // Where we got up to searching from the beginning
+        initialRegisterA = 0x000020003200c5f2uL;
+        var solved = false;
+
+        while (!solved)
+        {
+            initialRegisterA++;
+            var computer = new Computer(inputProgram, initialRegisterA, 0u, 0u);
+            var outputs = computer.Outputs();
+
+            var keepRunning = true;
+            while (keepRunning)
+            {
+                keepRunning = computer.PerformNextInstruction(out var didOutput);
+
+                if (didOutput)
+                {
+                    if (outputs.Count > inputProgram.Length)
+                    {
+                        keepRunning = false;
+                    }
+
+                    if (outputs[^1] != inputProgram[outputs.Count - 1])
+                    {
+                        keepRunning = false;
+                    }
+                }
+            }
+
+            if (outputs.SequenceEqual(inputProgram))
+            {
+                solved = true;
+            }
+        }
+
+        Console.WriteLine($"Register A: {initialRegisterA}");
     }
 }
 
@@ -27,24 +70,25 @@ internal class Computer
     private const int C = 2;
 
     private readonly byte[] _program;
-    private uint[] _registers;
+    private readonly ulong[] _registers;
     private int _instructionPointer;
-    private readonly List<uint> _outputs = new();
+    private readonly List<byte> _outputs = new();
 
-    public Computer(byte[] program, uint registerA, uint registerB, uint registerC)
+    public Computer(byte[] program, ulong registerA, ulong registerB, ulong registerC)
     {
         _program = program;
-        _registers = new uint[] { registerA, registerB, registerC };
+        _registers = new ulong[] { registerA, registerB, registerC };
         _instructionPointer = 0;
     }
 
-    public IEnumerable<uint> Outputs()
+    public List<byte> Outputs()
     {
         return _outputs;
     }
 
-    public bool PerformNextInstruction()
+    public bool PerformNextInstruction(out bool didOutput)
     {
+        didOutput = false;
         if (_program.Length < _instructionPointer + 1)
         {
             return false;
@@ -56,40 +100,41 @@ internal class Computer
         {
             case 0: // adv
                 _registers[A] >>= (int)Combo(operand);
-                DebugState("adv", true, operand);
+                //DebugState("adv", true, operand);
                 break;
             case 1: // bxl
                 _registers[B] ^= operand;
-                DebugState("bxl", false, operand);
+                //DebugState("bxl", false, operand);
                 break;
             case 2: // bst
                 _registers[B] = Combo(operand) & 0x7u;
-                DebugState("bst", true, operand);
+                //DebugState("bst", true, operand);
                 break;
             case 3: // jnz
                 if (_registers[A] != 0)
                 {
                     _instructionPointer = operand;
-                    DebugState("jnz", false, operand);
+                    //DebugState("jnz", false, operand);
                     return true;
                 }
-                DebugState("jnz", false, operand);
+                //DebugState("jnz", false, operand);
                 break;
             case 4: // bxc
                 _registers[B] ^= _registers[C];
-                DebugState("bxc", false, operand);
+                //DebugState("bxc", false, operand);
                 break;
             case 5: // out
-               _outputs.Add(Combo(operand) & 0x7u);
-               DebugState("out", true, operand);
+               _outputs.Add((byte)(Combo(operand) & 0x7u));
+               didOutput = true;
+               //DebugState("out", true, operand);
                 break;
             case 6: // bdv
                 _registers[B] = _registers[A] >> (int)Combo(operand);
-                DebugState("bdv", true, operand);
+                //DebugState("bdv", true, operand);
                 break;
             case 7: // cdv
                 _registers[C] = _registers[A] >> (int)Combo(operand);
-                DebugState("cdv", true, operand);
+                //DebugState("cdv", true, operand);
                 break;
         }
 
@@ -108,7 +153,7 @@ internal class Computer
         Debug.WriteLine($"- RegisterC: {_registers[C]:X8} = {_registers[C]}");
     }
 
-    public uint Combo(byte operand)
+    public ulong Combo(byte operand)
     {
         if (operand < 4)
         {
@@ -118,7 +163,7 @@ internal class Computer
         return _registers[operand - 4];
     }
 
-    public uint[] GetRegisters()
+    public ulong[] GetRegisters()
     {
         return _registers;
     }
