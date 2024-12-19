@@ -22,6 +22,18 @@ internal class LinenLayout
         Console.WriteLine($"Possible designs: {makeablePatterns}");
     }
 
+    public static void PartTwo()
+    {
+        var towels = File.ReadAllLines(@"Day19\input-towels.txt")[0].Split(',', StringSplitOptions.TrimEntries);
+        var patterns = File.ReadAllLines(@"Day19\input-patterns.txt");
+
+        var makeablePatterns = patterns
+            .Sum(pattern => CountWaysToMakePattern(pattern, towels));
+
+        Console.WriteLine();
+        Console.WriteLine($"Cout of all possible designs: {makeablePatterns}");
+    }
+
 
     public static bool CanMakePattern(string pattern, string[] towels)
     {
@@ -72,6 +84,60 @@ internal class LinenLayout
 
         return CanMakePatternWithTrees(pattern.ToCharArray(), 0, pattern.Length, forwardTowels, reverseTowels);
 
+    }
+
+    private static long CountWaysToMakePattern(string pattern, string[] towels)
+    {
+        Console.Write(".");
+        var forwardTowels = new Tree<char>();
+        var reverseTowels = new Tree<char>();
+
+        foreach (var towel in towels)
+        {
+            var forwardChars = towel.ToCharArray();
+            var reverseChars = forwardChars.Reverse().ToArray();
+
+            forwardTowels.Add(forwardChars);
+            reverseTowels.Add(reverseChars);
+        }
+
+        var cacheOfCounts = new Dictionary<int, long>();
+        return CountWaysToMakePattern(pattern.ToCharArray(), 0, pattern.Length, forwardTowels, cacheOfCounts);
+
+    }
+
+    private static long CountWaysToMakePattern(char[] pattern, int startIndex, int endIndex, Tree<char> forwardTowels,
+        Dictionary<int, long> cache)
+    {
+        if (cache.TryGetValue(startIndex, out var count))
+        {
+            return count;
+        }
+
+        if (startIndex == endIndex)
+        {
+            // Huzzah we have matched the entire pattern
+            cache.Add(startIndex, 1);
+            return 1;
+        }
+
+        var matchingTowelLengthsFromStart =
+            forwardTowels.FindDepthsMatching(GetCharsFromStart(pattern, startIndex, endIndex)).ToArray();
+
+        if (matchingTowelLengthsFromStart.Length == 0)
+        {
+            // can't match this pattern
+            cache.Add(startIndex, 0);
+            return 0;
+        }
+
+        var result = matchingTowelLengthsFromStart
+            .Select(towelLength =>
+                CountWaysToMakePattern(pattern, startIndex + towelLength, endIndex, forwardTowels, cache))
+            .Sum();
+
+        cache.Add(startIndex, result);
+        return result;
     }
 
     private static bool CanMakePatternWithTrees(char[] pattern, int startIndex, int endIndex, Tree<char> forwardTowels, Tree<char> reverseTowels)
