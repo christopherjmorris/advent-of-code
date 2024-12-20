@@ -67,39 +67,28 @@ public class Grid<T>
 
     public IEnumerable<(int x, int y)> GetAdjacents((int x, int y) cell)
     {
-        if (0 < cell.x) { yield return (cell.x - 1, cell.y); }
-        if (cell.x + 1 < _width) { yield return (cell.x + 1, cell.y); }
-        if (0 < cell.y) { yield return (cell.x, cell.y - 1); }
-        if (cell.y + 1 < _height) { yield return (cell.x, cell.y + 1); }
+        return GetCellsAtManhattanDistanceFrom(cell, 1);
     }
 
-    public IEnumerable<(int x, int y)> GetCellsAtManhattanDistance2From((int x, int y) cell)
+    public IEnumerable<(int x, int y)> GetCellsAtManhattanDistanceFrom((int x, int y) cell, int distance)
     {
-        if (1 < cell.x)
+        Debug.Assert(distance >= 0);
+        for (int xOffset = 0; xOffset <= distance; xOffset++)
         {
-            yield return (cell.x - 2, cell.y);
-        }
+            var yOffset = distance - xOffset;
 
-        if (0 < cell.x)
-        {
-            if (0 < cell.y) { yield return (cell.x - 1, cell.y - 1); }
-            if (cell.y + 1 < _height) { yield return (cell.x - 1, cell.y + 1); }
-        }
+            if (0 <= cell.x - xOffset)
+            {
+                if (0 <= cell.y - yOffset) { yield return (cell.x - xOffset, cell.y - yOffset); }
+                if (yOffset > 0 && cell.y + yOffset < _height) { yield return (cell.x - xOffset, cell.y + yOffset); }
+            }
 
-        if (1 < cell.y) { yield return (cell.x, cell.y - 2); }
-        if (cell.y + 2 < _height) { yield return (cell.x, cell.y + 2);}
-
-        if (cell.x + 1 < _width)
-        {
-            if (0 < cell.y) { yield return (cell.x + 1, cell.y - 1); }
-            if (cell.y + 1 < _height) { yield return (cell.x + 1, cell.y + 1); }
+            if (xOffset > 0 && cell.x + xOffset < _width)
+            {
+                if (0 <= cell.y - yOffset) { yield return (cell.x + xOffset, cell.y - yOffset); }
+                if (yOffset > 0 && cell.y + yOffset < _height) { yield return (cell.x + xOffset, cell.y + yOffset); }
+            }
         }
-
-        if (cell.x + 2 < _width)
-        {
-            yield return (cell.x + 2, cell.y);
-        }
-        
     }
 
     public IEnumerable<(int x, int y)> EnumerateCells()

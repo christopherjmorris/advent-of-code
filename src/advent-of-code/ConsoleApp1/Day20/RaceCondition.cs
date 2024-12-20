@@ -21,39 +21,57 @@ internal class RaceCondition
             map.SetRow(y, input[y].ToCharArray());
         }
 
-        var totalSavingsAtLeast100 = CalculatePartOne(map);
+        var countSavingsAtLeast100 = CountCheatsSavingAtLeast100OfLengthUpTo(2, map);
 
-        Console.WriteLine($"Part One: {totalSavingsAtLeast100}");
+        Console.WriteLine($"Part One: {countSavingsAtLeast100}");
     }
 
-    public static int CalculatePartOne(Grid<char> map)
+    public static void PartTwo()
+    {
+        // Note: need to have no empty line at end of input
+        var input = File.ReadAllLines(@"Day20\input.txt");
+        var map = new Grid<char>(input[0].Length, input.Length);
+        for (int y = 0; y < input.Length; y++)
+        {
+            map.SetRow(y, input[y].ToCharArray());
+        }
+
+        var countSavingsAtLeast100 = CountCheatsSavingAtLeast100OfLengthUpTo(20, map);
+
+        Console.WriteLine($"Part Two: {countSavingsAtLeast100}");
+    }
+
+    public static int CountCheatsSavingAtLeast100OfLengthUpTo(int maxCheatLength, Grid<char> map)
     {
         var distances = FindRoute(map);
 
-        var totalSavingsAtLeast100 = GetAllCheatsImpacts(distances)
+        var totalSavingsAtLeast100 = GetAllCheatsImpacts(distances, maxCheatLength)
             .Count(saving => 100 <= saving);
 
         return totalSavingsAtLeast100;
     }
 
-    public static IEnumerable<int> GetAllCheatsImpacts(Grid<int> distances)
+
+    public static IEnumerable<int> GetAllCheatsImpacts(Grid<int> distances, int maxCheatLength)
     {
         return distances.EnumerateCells()
             .Where(cell => distances[cell] < int.MaxValue)
-            .SelectMany(cell => GetSavingsOfCheatsFrom(cell, distances));
+            .SelectMany(cell => Enumerable.Range(2, maxCheatLength - 1).Select(cheatDistance => (cell, cheatDistance)))
+            .SelectMany(cellAndDistance => GetSavingsOfCheatsFrom(cellAndDistance.cell, distances, cellAndDistance.cheatDistance));
     }
 
-    public static IEnumerable<int> GetSavingsOfCheatsFrom((int x, int y) cheatStartCell, Grid<int> distances)
+    public static IEnumerable<int> GetSavingsOfCheatsFrom((int x, int y) cheatStartCell, Grid<int> distances, int cheatDistance)
     {
-        return distances.GetCellsAtManhattanDistance2From(cheatStartCell)
-            .SelectMany(cheatEndCell => GetSavingBetween(cheatStartCell, cheatEndCell, distances));
+        return distances.GetCellsAtManhattanDistanceFrom(cheatStartCell, cheatDistance)
+            .SelectMany(cheatEndCell => GetSavingBetween(cheatStartCell, cheatEndCell, distances, cheatDistance));
     }
 
-    public static IEnumerable<int> GetSavingBetween((int x, int y) cheatStartCell, (int x, int y) cheatEndCell, Grid<int> distances)
+    public static IEnumerable<int> GetSavingBetween((int x, int y) cheatStartCell, (int x, int y) cheatEndCell,
+        Grid<int> distances, int cheatDistance)
     {
         if (distances[cheatEndCell] < int.MaxValue)
         {
-            var cheatSaving = distances[cheatEndCell] - distances[cheatStartCell] - 2;
+            var cheatSaving = distances[cheatEndCell] - distances[cheatStartCell] - cheatDistance;
             yield return cheatSaving;
         }
     }

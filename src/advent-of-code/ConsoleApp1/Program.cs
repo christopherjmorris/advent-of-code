@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day20.RaceCondition.PartOne();
+ConsoleApp1.Day20.RaceCondition.PartTwo();
 
