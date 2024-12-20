@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day19.LinenLayout.PartTwo();
+ConsoleApp1.Day20.RaceCondition.PartOne();
 

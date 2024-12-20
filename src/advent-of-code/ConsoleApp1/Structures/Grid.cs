@@ -1,6 +1,117 @@
 ﻿using System.Data;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 namespace ConsoleApp1.Structures;
+
+public class Grid<T>
+{
+    public static Grid<T> From<TSource>(Grid<TSource> template)
+    {
+        return new Grid<T>(template._width, template._height);
+    }
+
+    private readonly int _width;
+    private readonly int _height;
+    private readonly T[] _values;
+
+    public Grid(int width, int height)
+    {
+        _width = width;
+        _height = height;
+        _values = new T[_width * _height];
+    }
+
+    public void Initialize(T initialValue)
+    {
+        for (var i = 0; i < _values.Length; i++)
+        {
+            _values[i] = initialValue;
+        }
+    }
+
+    public void SetRow(int y, T[] xs)
+    {
+        Debug.Assert(xs.Length == _width);
+        Debug.Assert(0 <= y && y < _height);
+
+        xs.CopyTo(_values, y * _width);
+    }
+
+    public T this[int x, int y]
+    {
+        get => _values[IndexFromCoords(x, y)];
+        set => _values[IndexFromCoords(x, y)] = value;
+    }
+    public T this[(int x, int y) cell]
+    {
+        get => _values[IndexFromCoords(cell.x, cell.y)];
+        set => _values[IndexFromCoords(cell.x, cell.y)] = value;
+    }
+
+    private int IndexFromCoords(int x, int y)
+    {
+        return y * _width + x;
+    }
+
+    private (int x, int y) CoordsFromIndex(int i)
+    {
+        return (i % _width, i / _width);
+    }
+
+    public (int x, int y) FindFirst(Predicate<T> predicate)
+    {
+        var cell = _values.Index().FirstOrDefault(cell => predicate(cell.Item));
+        return CoordsFromIndex(cell.Index);
+    }
+
+    public IEnumerable<(int x, int y)> GetAdjacents((int x, int y) cell)
+    {
+        if (0 < cell.x) { yield return (cell.x - 1, cell.y); }
+        if (cell.x + 1 < _width) { yield return (cell.x + 1, cell.y); }
+        if (0 < cell.y) { yield return (cell.x, cell.y - 1); }
+        if (cell.y + 1 < _height) { yield return (cell.x, cell.y + 1); }
+    }
+
+    public IEnumerable<(int x, int y)> GetCellsAtManhattanDistance2From((int x, int y) cell)
+    {
+        if (1 < cell.x)
+        {
+            yield return (cell.x - 2, cell.y);
+        }
+
+        if (0 < cell.x)
+        {
+            if (0 < cell.y) { yield return (cell.x - 1, cell.y - 1); }
+            if (cell.y + 1 < _height) { yield return (cell.x - 1, cell.y + 1); }
+        }
+
+        if (1 < cell.y) { yield return (cell.x, cell.y - 2); }
+        if (cell.y + 2 < _height) { yield return (cell.x, cell.y + 2);}
+
+        if (cell.x + 1 < _width)
+        {
+            if (0 < cell.y) { yield return (cell.x + 1, cell.y - 1); }
+            if (cell.y + 1 < _height) { yield return (cell.x + 1, cell.y + 1); }
+        }
+
+        if (cell.x + 2 < _width)
+        {
+            yield return (cell.x + 2, cell.y);
+        }
+        
+    }
+
+    public IEnumerable<(int x, int y)> EnumerateCells()
+    {
+        for(int y = 0; y < _height; y++)
+        for (int x = 0; x < _width; x++)
+        {
+            yield return (x, y);
+        }
+    }
+}
+
 
 public class Grid
 {
