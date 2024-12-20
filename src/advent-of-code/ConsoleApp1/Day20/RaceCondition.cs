@@ -30,13 +30,17 @@ internal class RaceCondition
     {
         var distances = FindRoute(map);
 
-        var totalSavingsAtLeast100 = distances.EnumerateCells()
-            .Where(cell => distances[cell] < int.MaxValue)
-            .SelectMany(cell => GetSavingsOfCheatsFrom(cell, distances))
-            .Where(saving => 100 <= saving)
-            .Sum();
+        var totalSavingsAtLeast100 = GetAllCheatsImpacts(distances)
+            .Count(saving => 100 <= saving);
 
         return totalSavingsAtLeast100;
+    }
+
+    public static IEnumerable<int> GetAllCheatsImpacts(Grid<int> distances)
+    {
+        return distances.EnumerateCells()
+            .Where(cell => distances[cell] < int.MaxValue)
+            .SelectMany(cell => GetSavingsOfCheatsFrom(cell, distances));
     }
 
     public static IEnumerable<int> GetSavingsOfCheatsFrom((int x, int y) cheatStartCell, Grid<int> distances)
@@ -45,7 +49,7 @@ internal class RaceCondition
             .SelectMany(cheatEndCell => GetSavingBetween(cheatStartCell, cheatEndCell, distances));
     }
 
-    private static IEnumerable<int> GetSavingBetween((int x, int y) cheatStartCell, (int x, int y) cheatEndCell, Grid<int> distances)
+    public static IEnumerable<int> GetSavingBetween((int x, int y) cheatStartCell, (int x, int y) cheatEndCell, Grid<int> distances)
     {
         if (distances[cheatEndCell] < int.MaxValue)
         {
