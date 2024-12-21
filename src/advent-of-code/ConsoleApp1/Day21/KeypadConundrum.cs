@@ -11,9 +11,9 @@ namespace ConsoleApp1.Day21
         public static void PartOne()
         {
             Console.WriteLine("Day 21 Part 1");
-            var robot = BuildRobot();
+            var robot = BuildRobotPartOne();
 
-            var complexitySum = 0;
+            var complexitySum = 0L;
             var codes = new string[] {"286A", "974A", "189A", "802A", "805A"};
             foreach (var code in codes)
             {
@@ -23,7 +23,22 @@ namespace ConsoleApp1.Day21
             Console.WriteLine($"Total complexity: {complexitySum}");
         }
 
-        private static RobotNumericKeypadPusher BuildRobot()
+        public static void PartTwo()
+        {
+            Console.WriteLine("Day 21 Part 2");
+            var robot = BuildRobotPartTwo();
+
+            var complexitySum = 0L;
+            var codes = new string[] { "286A", "974A", "189A", "802A", "805A" };
+            foreach (var code in codes)
+            {
+                complexitySum += GetComplexity(code, robot);
+            }
+
+            Console.WriteLine($"Total complexity: {complexitySum}");
+        }
+
+        private static RobotNumericKeypadPusher BuildRobotPartOne()
         {
             return new RobotNumericKeypadPusher(
                 new RobotDirectionalKeypadPusher(
@@ -31,7 +46,18 @@ namespace ConsoleApp1.Day21
                         new HumanDirectionalKeypadPusher())));
         }
 
-        public static int GetComplexity(string code, RobotNumericKeypadPusher robot)
+        private static RobotNumericKeypadPusher BuildRobotPartTwo()
+        {
+            IKeypadPusher previous = new HumanDirectionalKeypadPusher();
+            for (int i = 0; i < 25; i++)
+            {
+                previous = new RobotDirectionalKeypadPusher(previous);
+            }
+
+            return new RobotNumericKeypadPusher(previous);
+        }
+
+        public static long GetComplexity(string code, RobotNumericKeypadPusher robot)
         {
             var shortestSequence = robot.GetLengthOfSequence(code.ToCharArray());
             var numeric = int.Parse(code.Substring(0, code.Length - 1));
@@ -203,7 +229,7 @@ namespace ConsoleApp1.Day21
 
     abstract class RobotKeypadPusher : IKeypadPusher
     {
-        private readonly Dictionary<(char, char), int> _cache = new();
+        private readonly Dictionary<(char, char), long> _cache = new();
         private IKeypadPusher _controller;
 
         public RobotKeypadPusher(IKeypadPusher controller)
@@ -211,7 +237,7 @@ namespace ConsoleApp1.Day21
             _controller = controller;
         }
 
-        public int GetLengthOfShortestSequenceToPress(char toPress, char? lastPressed)
+        public long GetLengthOfShortestSequenceToPress(char toPress, char? lastPressed)
         {
             var last = lastPressed ?? 'A';
             
@@ -231,9 +257,9 @@ namespace ConsoleApp1.Day21
 
         public abstract IEnumerable<char[]> GetPossibleMovesBetween(char destination, char start);
 
-        public int GetLengthOfSequence(char[] presses)
+        public long GetLengthOfSequence(char[] presses)
         {
-            int length = 0;
+            long length = 0;
 
             for (int press = 0; press < presses.Length; press++)
             {
@@ -246,7 +272,7 @@ namespace ConsoleApp1.Day21
 
     class HumanDirectionalKeypadPusher : IKeypadPusher
     {
-        public int GetLengthOfSequence(char[] presses)
+        public long GetLengthOfSequence(char[] presses)
         {
             return presses.Length;
         }
@@ -255,6 +281,6 @@ namespace ConsoleApp1.Day21
 
     internal interface IKeypadPusher
     {
-        int GetLengthOfSequence(char[] presses);
+        long GetLengthOfSequence(char[] presses);
     }
 }
