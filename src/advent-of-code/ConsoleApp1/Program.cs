@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day21.KeypadConundrum.PartTwo();
+ConsoleApp1.Day22.MonkeyMarket.PartOne();
 

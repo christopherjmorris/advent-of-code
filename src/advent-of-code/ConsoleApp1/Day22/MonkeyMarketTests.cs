@@ -35,4 +35,13 @@ internal class MonkeyMarketTests
 
         Assert.That(actualSecrets, Is.EqualTo(expectedSecrets));
     }
+
+    [Test]
+    public void TestSumExample()
+    {
+        var initialSecrets = new uint[] { 1u, 10u, 100u, 2024u };
+        var sum = MonkeyMarket.SumOf2000thSecrets(initialSecrets);
+
+        Assert.That(sum, Is.EqualTo(37327623));
+    }
 }
