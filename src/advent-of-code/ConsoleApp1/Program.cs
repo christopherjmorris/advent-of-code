@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day22.MonkeyMarket.PartOne();
+ConsoleApp1.Day22.MonkeyMarket.PartTwo();
 

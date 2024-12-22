@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using NUnit.Framework;
+using NUnit.Framework.Interfaces;
 
 namespace ConsoleApp1.Day22;
 
@@ -43,5 +44,41 @@ internal class MonkeyMarketTests
         var sum = MonkeyMarket.SumOf2000thSecrets(initialSecrets);
 
         Assert.That(sum, Is.EqualTo(37327623));
+    }
+
+    [Test]
+    public void Example_Prices()
+    {
+        var initialSecret = 123u;
+
+        var expectedPrices = new uint[] { 3u, 0u, 6u, 5u, 4u, 4u, 6u, 4u, 4u, 2u };
+        var actual = MonkeyMarket.PricesForToday(initialSecret).Take(10);
+        
+        Assert.That(actual, Is.EqualTo(expectedPrices));
+    }
+
+    [Test]
+    public void Example_SellSequence()
+    {
+        var initialSecret = 123u;
+
+        var sellPrice = MonkeyMarket.GetSellPrice(MonkeyMarket.PricesForToday(initialSecret), [-1, -1, 0, 2]);
+
+        Assert.That(sellPrice, Is.EqualTo(6));
+
+    }
+
+    [Test]
+    public void SellSequence_WithOverlappingPriceSequence_FindsTheFullSequence()
+    {
+        // make sure that a full sequence that starts inside another partial sequence is still found
+        var initialSecret = 123u;
+
+        uint[] sellPrices = [1u, 2u, 1u, 2u, 1u, 2u, 3u];
+        // price changes: +1, -1, +1, -1, +1, +1
+
+        var sellPrice = MonkeyMarket.GetSellPrice(sellPrices, [1, -1, 1, 1]);
+
+        Assert.That(sellPrice, Is.EqualTo(3));
     }
 }
