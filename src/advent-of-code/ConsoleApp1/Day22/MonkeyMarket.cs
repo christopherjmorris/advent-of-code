@@ -116,19 +116,14 @@ internal class MonkeyMarket
             .Select(input => uint.Parse(input))
             .ToArray();
 
-        var sequences = GeneratePossibleSequences(new int[4], 0, 0, 0, 0);
-
-        foreach (var priceChangeSequence in sequences.Take(30))
-        {
-            Console.WriteLine(string.Join('\t', priceChangeSequence));
-
-            var totalBananasForSequence = initialSecrets
-                .Select(secret => GetSellPrice(PricesForToday(secret), priceChangeSequence))
-                .Sum(price => (long)price);
-
-            Console.WriteLine($"Total price: {totalBananasForSequence}");
-        }
-
+        var maxPrice = 
+            GeneratePossibleSequences(new int[4], 0, 0, 0, 0)
+                .Select(priceChangeSequence => initialSecrets
+                    .Select(secret => GetSellPrice(PricesForToday(secret), priceChangeSequence))
+                    .Sum(price => (long)price))
+                .Max();
+        
+        Console.WriteLine($"Max price: {maxPrice}");
     }
 
     #endregion
