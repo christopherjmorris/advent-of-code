@@ -111,11 +111,8 @@ internal class LanParty
 
         var foundALargerGroup = false;
 
-        if (connections.TryGetValue(computers[fromIndex],
-                out var connectionsFromThisComputer) // Does the computer have any connections?
-            && computersAlreadyInGroup.All(c =>
-                connectionsFromThisComputer
-                    .Contains(c))) // And is it connected to all the computers already in this group?
+        if (connections.TryGetValue(computers[fromIndex], out var connectionsFromThisComputer) // Does the computer have any connections?
+            && computersAlreadyInGroup.All(c => connectionsFromThisComputer.Contains(c))) // And is it connected to all the computers already in this group?
         {
             // Try the largest group including this computer
             var groupSoFarIncludingThisComputer =
