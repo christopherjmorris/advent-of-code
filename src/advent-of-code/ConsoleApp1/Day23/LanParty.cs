@@ -77,13 +77,6 @@ internal class LanParty
 
         for (int rootComputerIndex = 0; rootComputerIndex < computers.Length; rootComputerIndex++)
         {
-            // How many computers can be in this group?
-            var computersRemaining = computers.Length - rootComputerIndex;
-            if (computersRemaining < largestGroupSoFar.Length)
-            {
-                break;
-            }
-
             if (TryFindLargerGroup(computers, connections, [computers[rootComputerIndex]], rootComputerIndex + 1,
                     largestGroupSoFar.Length, out var largestGroupWithThisRoot))
             {
