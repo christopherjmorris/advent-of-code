@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day22.MonkeyMarket.PartTwo();
+ConsoleApp1.Day23.LanParty.PartTwo();
 
