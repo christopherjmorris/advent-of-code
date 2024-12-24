@@ -1,16 +1,84 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using DotNetGraph.Compilation;
+using DotNetGraph.Core;
+using DotNetGraph.Extensions;
 
 namespace ConsoleApp1.Day24;
 
 internal class CrossedWires
 {
+    public static async Task PartTwo()
+    {
+        var (wires, gates) = ParseGateInput(File.ReadAllLines(@"Day24\input-gates.txt"));
+
+        var graph = new DotGraph().WithIdentifier("AoC").WithAttribute("orientation", "L").Directed();
+        foreach (var inputNodeNumber in Enumerable.Range(0, 45))
+        {
+            graph.Add(new DotNode()
+                .WithIdentifier($"x{inputNodeNumber:D2}")
+                .WithShape(DotNodeShape.Ellipse)
+                .WithLabel($"x{inputNodeNumber:D2}"));
+            graph.Add(new DotNode()
+                .WithIdentifier($"y{inputNodeNumber:D2}")
+                .WithShape(DotNodeShape.Ellipse)
+                .WithLabel($"y{inputNodeNumber:D2}"));
+        }
+
+        foreach (var outputNodeNumber in Enumerable.Range(0, 46))
+        {
+            graph.Add(new DotNode()
+                .WithIdentifier($"z{outputNodeNumber:D2}out")
+                .WithShape(DotNodeShape.Ellipse)
+                .WithLabel($"z{outputNodeNumber:D2}"));
+        }
+
+        foreach (var gate in gates)
+        {
+            graph.Add(new DotNode()
+                .WithIdentifier(gate.OutputWire.Name)
+                .WithShape(DotNodeShape.Rectangle)
+                .WithLabel(gate.GetType().Name));
+        }
+
+        foreach (var outputNodeNumber in Enumerable.Range(0, 46))
+        {
+            graph.Add(new DotEdge()
+                .From($"z{outputNodeNumber:D2}")
+                .To($"z{outputNodeNumber:D2}out"));
+        }
+
+        foreach (var gate in gates)
+        {
+            graph.Add(new DotEdge()
+                .From(gate.InputAWire.Name)
+                .To(gate.OutputWire.Name)
+                .WithLabel(gate.InputAWire.Name));
+
+            graph.Add(new DotEdge()
+                .From(gate.InputBWire.Name)
+                .To(gate.OutputWire.Name)
+                .WithLabel(gate.InputBWire.Name));
+        }
+
+
+        await using var writer = new StringWriter();
+        var context = new CompilationContext(writer, new CompilationOptions());
+        await graph.CompileAsync(context);
+
+        var result = writer.GetStringBuilder().ToString();
+
+        // Save it to a file
+        await File.WriteAllTextAsync(@"Day24\part2-graph.dot", result);
+        Console.WriteLine("Generated");
+    }
     public static void PartOne()
     {
         var (wires, gates) = ParseGateInput(File.ReadAllLines(@"Day24\input-gates.txt"));
@@ -127,6 +195,10 @@ internal abstract class Gate
         _inputA.ValueProduced += OnInput;
         _inputB.ValueProduced += OnInput;
     }
+
+    public Wire InputAWire => _inputA;
+    public Wire InputBWire => _inputB;
+    public Wire OutputWire => _output;
 
     private void OnInput(object? sender, ValueProducedEventArgs e)
     {
