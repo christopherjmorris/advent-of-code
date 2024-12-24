@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day23.LanParty.PartTwo();
+ConsoleApp1.Day24.CrossedWires.PartOne();
 
