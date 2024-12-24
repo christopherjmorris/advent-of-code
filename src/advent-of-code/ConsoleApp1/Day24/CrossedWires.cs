@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
@@ -19,7 +20,7 @@ internal class CrossedWires
     {
         var (wires, gates) = ParseGateInput(File.ReadAllLines(@"Day24\input-gates.txt"));
 
-        var graph = new DotGraph().WithIdentifier("AoC").WithAttribute("orientation", "L").Directed();
+        var graph = new DotGraph().WithIdentifier("AoC").Directed();
         foreach (var inputNodeNumber in Enumerable.Range(0, 45))
         {
             graph.Add(new DotNode()
@@ -69,6 +70,34 @@ internal class CrossedWires
         }
 
 
+
+        AddHalfAdder(graph, "z00", "bwv");
+        AddFullAdder(graph, "tcd", "wqt", "z01", "sgv", "hqq");
+        AddFullAdder(graph, "frj", "wsq", "z02", "bkc", "ckv");
+        AddFullAdder(graph, "bbh", "rdf", "z03", "tbq", "frv");
+        AddFullAdder(graph, "qdb", "ttv", "z04", "vjj", "mmh");
+        AddFullAdder(graph, "pqh", "sdn", "z05", "rkt", "kqk");
+        AddFullAdder(graph, "brk", "phw", "z06", "pqp", "hjd");
+        AddFullAdder(graph, "cbr", "pdq", "z07", "dvs", "ksd");
+        AddFullAdder(graph, "nrk", "btn", "z08", "vwf", "gdm");
+        AddFullAdder(graph, "jkm", "nhk", "z09", "ftf", "pvb");
+        AddFullAdder(graph, "njs", "thp", "z10", "fjh", "ncw");
+        AddFullAdder(graph, "qff", "qnw", "z11", "stw", "wsv"); // qff/qnw gates swapped!
+        AddFullAdder(graph, "mgj", "dcm", "z12", "hbq", "fbm");
+        AddFullAdder(graph, "hnt", "msq", "z13", "pjj", "vmp");
+        AddFullAdder(graph, "qwb", "dtc", "z14", "ggg", "kqc");
+        AddFullAdder(graph, "pbk", "qsh", "z15", "wfw", "qcr");
+        AddFullAdder(graph, "dfn", "z16", "pbv", "mvp", "dbj"); // z16/pvb
+        AddFullAdder(graph, "bgt", "tfq", "z17", "svg", "rsq");
+        AddFullAdder(graph, "nts", "bfd", "z18", "brq", "vrh");
+        AddFullAdder(graph, "whj", "vmc", "z19", "qpj", "bkv");
+        AddFullAdder(graph, "gcf", "scg", "z20", "gkj", "grv");
+
+
+
+
+
+
         await using var writer = new StringWriter();
         var context = new CompilationContext(writer, new CompilationOptions());
         await graph.CompileAsync(context);
@@ -79,6 +108,45 @@ internal class CrossedWires
         await File.WriteAllTextAsync(@"Day24\part2-graph.dot", result);
         Console.WriteLine("Generated");
     }
+
+    private static void AddFullAdder(DotGraph graph, string inputsXorNode, string inputsAndNode, string carryXorNode, string carryAndNode, string orNode)
+    {
+        var xorNodeInputs = graph.GetNodeByIdentifier(inputsXorNode);
+        var andNodeInputs = graph.GetNodeByIdentifier(inputsAndNode);
+        var xorNodeCarry = graph.GetNodeByIdentifier(carryXorNode);
+        var andNodeCarry = graph.GetNodeByIdentifier(carryAndNode);
+        var orDotNode = graph.GetNodeByIdentifier(orNode);
+
+        var fullAdder = new DotSubgraph()
+            .WithIdentifier($"cluster-{Guid.NewGuid()}")
+            .WithStyle(DotSubgraphStyle.Dashed);
+        fullAdder
+            .Add(xorNodeInputs)
+            .Add(andNodeInputs)
+            .Add(xorNodeCarry)
+            .Add(andNodeCarry)
+            .Add(orDotNode)
+            .Add(CreateHalfAdder(xorNodeInputs, andNodeInputs))
+            .Add(CreateHalfAdder(xorNodeCarry, andNodeCarry));
+        graph.Add(fullAdder);
+    }
+
+    private static void AddHalfAdder(DotGraph graph, string xorNode, string andNode)
+    {
+        graph.Add(CreateHalfAdder(graph.GetNodeByIdentifier(xorNode), graph.GetNodeByIdentifier(andNode)));
+    }
+
+    private static DotSubgraph CreateHalfAdder(DotNode xorNode, DotNode andNode)
+    {
+        var subgraph = new DotSubgraph()
+            .WithIdentifier($"cluster-{Guid.NewGuid()}")
+            .WithStyle(DotSubgraphStyle.Dotted);
+        subgraph.Add(xorNode);
+        subgraph.Add(andNode);
+        //graph.Add(subgraph);
+        return subgraph;
+    }
+
     public static void PartOne()
     {
         var (wires, gates) = ParseGateInput(File.ReadAllLines(@"Day24\input-gates.txt"));
