@@ -1,4 +1,4 @@
 ﻿
 
-await ConsoleApp1.Day24.CrossedWires.PartTwo();
+ConsoleApp1.Day25.CodeChronicle.PartOne();
 
