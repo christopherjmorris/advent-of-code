@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using DotNetGraph.Compilation;
 using DotNetGraph.Core;
 using DotNetGraph.Extensions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ConsoleApp1.Day24;
 
@@ -87,12 +88,17 @@ internal class CrossedWires
         AddFullAdder(graph, "hnt", "msq", "z13", "pjj", "vmp");
         AddFullAdder(graph, "qwb", "dtc", "z14", "ggg", "kqc");
         AddFullAdder(graph, "pbk", "qsh", "z15", "wfw", "qcr");
-        AddFullAdder(graph, "dfn", "z16", "pbv", "mvp", "dbj"); // z16/pvb
+        AddFullAdder(graph, "dfn", "z16", "pbv", "mvp", "dbj"); // z16/pbv
         AddFullAdder(graph, "bgt", "tfq", "z17", "svg", "rsq");
         AddFullAdder(graph, "nts", "bfd", "z18", "brq", "vrh");
         AddFullAdder(graph, "whj", "vmc", "z19", "qpj", "bkv");
         AddFullAdder(graph, "gcf", "scg", "z20", "gkj", "grv");
 
+        // Full Adder #23 - qqp / z23
+        // Full Adder #36 - fbq / z36
+
+        // All swapped wires:
+        // fbq,pbv,qff,qnw,qqp,z16,z23,z36
 
 
 
@@ -106,7 +112,138 @@ internal class CrossedWires
 
         // Save it to a file
         await File.WriteAllTextAsync(@"Day24\part2-graph.dot", result);
-        Console.WriteLine("Generated");
+        Console.WriteLine("Generated 1");
+
+        var graph2 = new DotGraph().WithIdentifier("AoC-approach2")
+            .Directed()
+            .Strict();
+        // Generate each full adder automatically
+        foreach (var fullAdderNumber in Enumerable.Range(1, 44))
+        {
+            Dictionary<string, DotElement> elements = new();
+
+            var fullAdder = new DotSubgraph()
+                .WithIdentifier($"cluster-{fullAdderNumber:D2}")
+                .WithStyle(DotSubgraphStyle.Solid);
+
+            // Start with the two inputs
+            var xInput = $"x{fullAdderNumber:D2}";
+            var yInput = $"y{fullAdderNumber:D2}";
+
+            var xInputElement = new DotNode()
+                .WithIdentifier($"{fullAdderNumber}-{xInput}")
+                .WithShape(DotNodeShape.Ellipse)
+                .WithLabel(xInput);
+            var yInputElement = new DotNode()
+                .WithIdentifier($"{fullAdderNumber}-{yInput}")
+                .WithShape(DotNodeShape.Ellipse)
+                .WithLabel(yInput);
+
+            fullAdder.Add(xInputElement);
+            fullAdder.Add(yInputElement);
+            elements.Add(xInput, xInputElement);
+            elements.Add(yInput, yInputElement);
+
+            // What gates are connected to these two?
+            string[] inputWires = [xInput, yInput];
+
+            var firstLayerWires = AddGatesConnectedTo(gates, inputWires, fullAdder, elements, fullAdderNumber);
+            var secondLayerGates = AddGatesConnectedTo(gates, firstLayerWires, fullAdder, elements, fullAdderNumber);
+            AddGatesConnectedTo(gates, secondLayerGates, fullAdder, elements, fullAdderNumber);
+            
+
+            graph2.Add(fullAdder);
+        }
+
+        await using var writer2 = new StringWriter();
+        var context2 = new CompilationContext(writer2, new CompilationOptions());
+        await graph2.CompileAsync(context2);
+
+        var result2 = writer2.GetStringBuilder().ToString();
+
+        // Save it to a file
+        await File.WriteAllTextAsync(@"Day24\part2-graph-approach2.dot", result2);
+        Console.WriteLine("Generated 2");
+    }
+
+    private static string[] AddGatesConnectedTo(List<Gate> gates, string[] inputWires, DotSubgraph fullAdder,
+        Dictionary<string, DotElement> elements, int fullAdderNumber)
+    {
+        var connectedGates = new List<Gate>();
+        foreach (var wire in inputWires)
+        {
+            if (wire.StartsWith("z"))
+            {
+                // Output the finish block
+                // Output the carry wire
+                fullAdder.Add(new DotNode()
+                    .WithIdentifier($"{fullAdderNumber}-{wire}-wire")
+                    .WithShape(DotNodeShape.Ellipse)
+                    .WithLabel(wire));
+                fullAdder.Add(new DotEdge()
+                .From($"{fullAdderNumber}-{wire}")
+                    .To($"{fullAdderNumber}-{wire}-wire")
+                    .WithLabel(wire));
+            }
+        }
+        foreach (var gate in gates.OrderBy(gate => gate.GetType().Name))
+        {
+            if (inputWires.Contains(gate.InputAWire.Name) || inputWires.Contains(gate.InputBWire.Name))
+            {
+                if (!elements.TryGetValue(gate.OutputWire.Name, out var gateElement))
+                {
+                    gateElement = new DotNode()
+                        .WithIdentifier($"{fullAdderNumber}-{gate.OutputWire.Name}")
+                        .WithShape(DotNodeShape.Rectangle)
+                        .WithLabel(gate.GetType().Name);
+                    elements.Add(gate.OutputWire.Name, gateElement);
+                    fullAdder.Add(gateElement);
+                }
+
+                connectedGates.Add(gate);
+            }
+        }
+
+        foreach (var gate in connectedGates)
+        {
+
+            foreach (string inputLine in (string[]) [gate.InputAWire.Name, gate.InputBWire.Name])
+            {
+                if (!elements.TryGetValue(inputLine, out var fromElement))
+                {
+                    fromElement = new DotNode()
+                        .WithIdentifier($"{fullAdderNumber}-{inputLine}")
+                        .WithShape(DotNodeShape.Ellipse)
+                        .WithLabel(inputLine);
+                    elements.Add(inputLine, fromElement);
+                    fullAdder.Add(fromElement);
+                }
+
+                fullAdder.Add(new DotEdge()
+                    .From($"{fullAdderNumber}-{inputLine}")
+                    .To($"{fullAdderNumber}-{gate.OutputWire.Name}")
+                    .WithLabel(inputLine));
+            }
+
+            if (gate is OrGate)
+            {
+                // Output the carry wire
+                fullAdder.Add(new DotNode()
+                    .WithIdentifier($"{fullAdderNumber}-{gate.OutputWire.Name}-wire")
+                    .WithShape(DotNodeShape.Ellipse)
+                    .WithLabel(gate.OutputWire.Name));
+                fullAdder.Add(new DotEdge()
+                    .From($"{fullAdderNumber}-{gate.OutputWire.Name}")
+                    .To($"{fullAdderNumber}-{gate.OutputWire.Name}-wire")
+                    .WithLabel(gate.OutputWire.Name));
+            }
+        }
+
+        // Don't include the wires from OR gates to recurse on
+        string[] outWires = connectedGates
+            .Where(gate => gate.GetType() != typeof(OrGate))
+            .Select(gate => gate.OutputWire.Name).ToArray();
+        return outWires;
     }
 
     private static void AddFullAdder(DotGraph graph, string inputsXorNode, string inputsAndNode, string carryXorNode, string carryAndNode, string orNode)
