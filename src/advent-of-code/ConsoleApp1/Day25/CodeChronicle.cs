@@ -83,6 +83,22 @@ internal class CodeChronicle
 
         Console.WriteLine($"Pairs: {lockAndKeyPairsCount}");
     }
+
+    public static void PartOneSimplerApproach()
+    {
+        var locks = new List<int[]>();
+        var keys = new List<int[]>();
+
+        ParseLocksAndKeys(File.ReadAllLines(@"Day25\input.txt"),
+            (_, l) => locks.Add(l),
+            (_, k) => keys.Add(k));
+
+        var lockAndKeyPairsCount = locks
+            .SelectMany(l => keys.Select(k => (l, k)))
+            .Count(lk => Enumerable.Range(0, 5).All(column => lk.l[column] + lk.k[column] < 6));
+
+        Console.WriteLine($"Pairs: {lockAndKeyPairsCount}");
+    }
 }
 
 internal class KeyStore

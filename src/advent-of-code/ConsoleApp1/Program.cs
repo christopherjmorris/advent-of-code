@@ -1,4 +1,4 @@
 ﻿
 
-ConsoleApp1.Day25.CodeChronicle.PartOne();
+ConsoleApp1.Day25.CodeChronicle.PartOneSimplerApproach();
 
