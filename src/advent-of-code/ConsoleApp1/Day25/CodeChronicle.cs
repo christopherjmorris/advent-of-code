@@ -100,7 +100,7 @@ internal class KeyStore
     {
         for(int column = 0; column < _keyIdsMatchingLockPinHeights.Length; column++)
         {
-            for (int lockPinHeight = 5 - key[column]; 0 <= lockPinHeight; lockPinHeight++)
+            for (int lockPinHeight = 5 - key[column]; 0 <= lockPinHeight; lockPinHeight--)
             {
                 if (!_keyIdsMatchingLockPinHeights[column].TryGetValue(lockPinHeight, out var keyList))
                 {
