@@ -1,0 +1,46 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ConsoleApp1.Year2025.Day01;
+
+internal class SecretEntrance
+{
+    public static void CountZeroesPointedAt()
+    {
+        var input = File.ReadAllLines(@"Year2025\Day01\input.txt");
+
+
+    }
+}
+
+internal class Dial
+{
+    private int _dialNumber;
+    private int _timesPointedAtZero = 0;
+
+    public Dial(int startingNumber)
+    {
+        _dialNumber = startingNumber;
+    }
+
+    public int DialNumber => _dialNumber;
+
+    public int TimesPointedAtZero => _timesPointedAtZero;
+
+    public void TurnRight(int clicks)
+    {
+        _dialNumber = _dialNumber + clicks;
+        //while (DialNumber < 0)
+        //{
+        //    _dialNumber = _dialNumber + 100;
+        //}
+    }
+
+    public void TurnLeft(int clicks)
+    {
+        _dialNumber -= clicks;
+    }
+}
