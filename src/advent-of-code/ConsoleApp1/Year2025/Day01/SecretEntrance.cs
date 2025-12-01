@@ -33,14 +33,18 @@ internal class Dial
     public void TurnRight(int clicks)
     {
         _dialNumber = _dialNumber + clicks;
-        //while (DialNumber < 0)
-        //{
-        //    _dialNumber = _dialNumber + 100;
-        //}
+        while (99 < DialNumber)
+        {
+            _dialNumber -= 100;
+        }
     }
 
     public void TurnLeft(int clicks)
     {
         _dialNumber -= clicks;
+        while (DialNumber < 0)
+        {
+            _dialNumber += 100;
+        }
     }
 }

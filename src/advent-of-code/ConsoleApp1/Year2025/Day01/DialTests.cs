@@ -25,4 +25,20 @@ internal class DialTests
         dial.TurnLeft(19);
         Assert.That(dial.DialNumber, Is.EqualTo(0));
     }
+
+    [Test]
+    public void DialWrapsAroundFromZero()
+    {
+        var dial = new Dial(0);
+        dial.TurnLeft(1);
+        Assert.That(dial.DialNumber, Is.EqualTo(99));
+    }
+
+    [Test]
+    public void DialWrapsAroundFromNinetyNine()
+    {
+        var dial = new Dial(99);
+        dial.TurnRight(1);
+        Assert.That(dial.DialNumber, Is.EqualTo(0));
+    }
 }
