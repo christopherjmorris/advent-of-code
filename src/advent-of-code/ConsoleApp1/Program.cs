@@ -1,6 +1,4 @@
-﻿
+﻿using ConsoleApp1.Year2025.Day01;
 
-using ConsoleApp1.Year2024.Day25;
-
-CodeChronicle.PartOneSimplerApproach();
+SecretEntrance.PartOne_CountZeroesPointedAt();
 
