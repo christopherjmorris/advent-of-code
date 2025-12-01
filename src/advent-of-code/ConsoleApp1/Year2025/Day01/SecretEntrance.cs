@@ -14,6 +14,11 @@ internal class SecretEntrance
 
 
     }
+
+    public static (Dial.Direction direction, int clicks) ParseLine(string inputLine)
+    {
+        return (Dial.Direction.Left, 0);
+    }
 }
 
 internal class Dial
