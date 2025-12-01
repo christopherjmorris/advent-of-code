@@ -37,6 +37,8 @@ internal class Dial
         {
             _dialNumber -= 100;
         }
+
+        CheckForZero();
     }
 
     public void TurnLeft(int clicks)
@@ -45,6 +47,15 @@ internal class Dial
         while (DialNumber < 0)
         {
             _dialNumber += 100;
+        }
+        CheckForZero();
+    }
+
+    private void CheckForZero()
+    {
+        if (_dialNumber == 0)
+        {
+            _timesPointedAtZero++;
         }
     }
 }
