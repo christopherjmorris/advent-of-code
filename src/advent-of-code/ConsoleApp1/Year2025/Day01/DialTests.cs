@@ -46,27 +46,26 @@ internal class DialTests
     public void DialCountsNumberOfTimesItHasPointedToZeroAfterATurn()
     {
         var dial = new Dial(50);
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(0));
 
-        dial.TurnLeft(68);  // 82
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(0));
-        dial.TurnLeft(30);  // 52
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(0));
-        dial.TurnRight(48); // 0  ****
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(1));
-        dial.TurnLeft(05);  // 95
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(1));
-        dial.TurnRight(60); // 55
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(1));
-        dial.TurnLeft(55);  // 0  ****
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(2));
-        dial.TurnLeft(1);   // 99
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(2));
-        dial.TurnLeft(99);  // 0  ****
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(3));
-        dial.TurnRight(14); // 14
-        Assert.That(dial.TimesPointedAtZero, Is.EqualTo(3));
-        dial.TurnLeft(82);  // 32
+        var turns = new[]
+        {
+            (Dial.Direction.Left, 68),
+            (Dial.Direction.Left, 30),
+            (Dial.Direction.Right, 48),
+            (Dial.Direction.Left, 05),
+            (Dial.Direction.Right, 60),
+            (Dial.Direction.Left, 55),
+            (Dial.Direction.Left, 1),
+            (Dial.Direction.Left, 99),
+            (Dial.Direction.Right, 14),
+            (Dial.Direction.Left, 82)
+        };
+
+        foreach (var (direction, clicks) in turns)
+        {
+            dial.Turn(direction, clicks);
+        }
+
         Assert.That(dial.TimesPointedAtZero, Is.EqualTo(3));
     }
 

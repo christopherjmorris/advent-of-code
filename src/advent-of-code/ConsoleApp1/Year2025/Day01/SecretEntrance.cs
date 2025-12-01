@@ -49,7 +49,7 @@ internal class Dial
         }
     }
 
-    public void TurnRight(int clicks)
+    private void TurnRight(int clicks)
     {
         _dialNumber += clicks;
         while (99 < DialNumber)
@@ -60,7 +60,7 @@ internal class Dial
         CheckForZero();
     }
 
-    public void TurnLeft(int clicks)
+    private void TurnLeft(int clicks)
     {
         _dialNumber -= clicks;
         while (DialNumber < 0)
