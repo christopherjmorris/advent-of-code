@@ -104,4 +104,39 @@ internal class DialTests
         Assert.That(dial.TimesPointedAtZeroDuringOrAfterRotation, Is.EqualTo(6));
     }
 
+    [Test]
+    public void DialCountsDuringOrAfter_TurnLeftAndEndsOnZero()
+    {
+        var dial = new Dial(50);
+        dial.Turn(Dial.Direction.Left, 50);
+
+        Assert.That(dial.TimesPointedAtZeroDuringOrAfterRotation, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void DialCountsDuringOrAfter_TurnLeftAndStartsOnZero()
+    {
+        var dial = new Dial(0);
+        dial.Turn(Dial.Direction.Left, 50);
+
+        Assert.That(dial.TimesPointedAtZeroDuringOrAfterRotation, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void DialCountsDuringOrAfter_TurnRightAndEndOnZero()
+    {
+        var dial = new Dial(50);
+        dial.Turn(Dial.Direction.Right, 50);
+
+        Assert.That(dial.TimesPointedAtZeroDuringOrAfterRotation, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void DialCountsDuringOrAfter_FirstTurnIsRightAndStartedOnZero()
+    {
+        var dial = new Dial(0);
+        dial.Turn(Dial.Direction.Left, 50);
+
+        Assert.That(dial.TimesPointedAtZeroDuringOrAfterRotation, Is.EqualTo(0));
+    }
 }

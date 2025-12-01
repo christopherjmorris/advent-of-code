@@ -20,7 +20,7 @@ internal class Dial
     public int DialNumber => _dialNumber;
 
     public int TimesPointedAtZeroAfterRotation => _timesPointedAtZeroAfterRotation;
-    public int TimesPointedAtZeroDuringOrAfterRotation => _timesPointedAtZeroDuringRotation;
+    public int TimesPointedAtZeroDuringOrAfterRotation => _timesPointedAtZeroAfterRotation + _timesPointedAtZeroDuringRotation;
 
     public void Turn(Direction direction, int clicks)
     {
@@ -38,23 +38,34 @@ internal class Dial
     private void TurnRight(int clicks)
     {
         _dialNumber += clicks;
+
+        var timesWrapped = 0;
         while (99 < DialNumber)
         {
             _dialNumber -= 100;
-            _timesPointedAtZeroDuringRotation++;
+            timesWrapped++;
         }
+
+        _timesPointedAtZeroDuringRotation += (_dialNumber == 0) ? timesWrapped - 1 : timesWrapped;
 
         CheckForZero();
     }
 
     private void TurnLeft(int clicks)
     {
+        var startedatZero = _dialNumber == 0;
+
         _dialNumber -= clicks;
+
+        var timesWrapped = 0;
         while (DialNumber < 0)
         {
             _dialNumber += 100;
-            _timesPointedAtZeroDuringRotation++;
+            timesWrapped++;
         }
+
+        _timesPointedAtZeroDuringRotation += startedatZero ? timesWrapped - 1 : timesWrapped;
+
         CheckForZero();
     }
 
