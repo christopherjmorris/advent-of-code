@@ -9,7 +9,8 @@ internal class Dial
     }
 
     private int _dialNumber;
-    private int _timesPointedAtZero = 0;
+    private int _timesPointedAtZeroAfterRotation = 0;
+    private int _timesPointedAtZeroDuringRotation = 0;
 
     public Dial(int startingNumber)
     {
@@ -18,7 +19,8 @@ internal class Dial
 
     public int DialNumber => _dialNumber;
 
-    public int TimesPointedAtZero => _timesPointedAtZero;
+    public int TimesPointedAtZeroAfterRotation => _timesPointedAtZeroAfterRotation;
+    public int TimesPointedAtZeroDuringOrAfterRotation => _timesPointedAtZeroDuringRotation;
 
     public void Turn(Direction direction, int clicks)
     {
@@ -39,6 +41,7 @@ internal class Dial
         while (99 < DialNumber)
         {
             _dialNumber -= 100;
+            _timesPointedAtZeroDuringRotation++;
         }
 
         CheckForZero();
@@ -50,6 +53,7 @@ internal class Dial
         while (DialNumber < 0)
         {
             _dialNumber += 100;
+            _timesPointedAtZeroDuringRotation++;
         }
         CheckForZero();
     }
@@ -58,7 +62,7 @@ internal class Dial
     {
         if (_dialNumber == 0)
         {
-            _timesPointedAtZero++;
+            _timesPointedAtZeroAfterRotation++;
         }
     }
 }
