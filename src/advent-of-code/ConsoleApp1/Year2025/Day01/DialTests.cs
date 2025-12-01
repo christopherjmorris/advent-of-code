@@ -9,6 +9,20 @@ namespace ConsoleApp1.Year2025.Day01;
 
 internal class DialTests
 {
+    private readonly (Dial.Direction, int)[] _longExampleSequenceOfTurns =
+    [
+        (Dial.Direction.Left, 68),
+        (Dial.Direction.Left, 30),
+        (Dial.Direction.Right, 48),
+        (Dial.Direction.Left, 05),
+        (Dial.Direction.Right, 60),
+        (Dial.Direction.Left, 55),
+        (Dial.Direction.Left, 1),
+        (Dial.Direction.Left, 99),
+        (Dial.Direction.Right, 14),
+        (Dial.Direction.Left, 82)
+    ];
+
     [Test]
     public void Example1_TurningDialToRight()
     {
@@ -47,19 +61,7 @@ internal class DialTests
     {
         var dial = new Dial(50);
 
-        var turns = new[]
-        {
-            (Dial.Direction.Left, 68),
-            (Dial.Direction.Left, 30),
-            (Dial.Direction.Right, 48),
-            (Dial.Direction.Left, 05),
-            (Dial.Direction.Right, 60),
-            (Dial.Direction.Left, 55),
-            (Dial.Direction.Left, 1),
-            (Dial.Direction.Left, 99),
-            (Dial.Direction.Right, 14),
-            (Dial.Direction.Left, 82)
-        };
+        var turns = _longExampleSequenceOfTurns;
 
         foreach (var (direction, clicks) in turns)
         {
@@ -85,6 +87,21 @@ internal class DialTests
         dial.Turn(Dial.Direction.Left, 1000);
 
         Assert.That(dial.TimesPointedAtZeroDuringOrAfterRotation, Is.EqualTo(10));
+    }
+
+    [Test]
+    public void DialCountsNumberOfTimesItHasPointedToZeroDuringATurn()
+    {
+        var dial = new Dial(50);
+
+        var turns = _longExampleSequenceOfTurns;
+
+        foreach (var (direction, clicks) in turns)
+        {
+            dial.Turn(direction, clicks);
+        }
+
+        Assert.That(dial.TimesPointedAtZeroDuringOrAfterRotation, Is.EqualTo(6));
     }
 
 }
