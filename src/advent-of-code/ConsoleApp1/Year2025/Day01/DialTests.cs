@@ -13,7 +13,7 @@ internal class DialTests
     public void Example1_TurningDialToRight()
     {
         var dial = new Dial(11);
-        dial.TurnRight(8);
+        dial.Turn(Dial.Direction.Right, 8);
         Assert.That(dial.DialNumber, Is.EqualTo(19));
     }
 
@@ -21,8 +21,8 @@ internal class DialTests
     public void Example2_TurnLeftAfterTurningRight()
     {
         var dial = new Dial(11);
-        dial.TurnRight(8);
-        dial.TurnLeft(19);
+        dial.Turn(Dial.Direction.Right, 8);
+        dial.Turn(Dial.Direction.Left, 19);
         Assert.That(dial.DialNumber, Is.EqualTo(0));
     }
 
@@ -30,7 +30,7 @@ internal class DialTests
     public void DialWrapsAroundFromZero()
     {
         var dial = new Dial(0);
-        dial.TurnLeft(1);
+        dial.Turn(Dial.Direction.Left, 1);
         Assert.That(dial.DialNumber, Is.EqualTo(99));
     }
 
@@ -38,7 +38,7 @@ internal class DialTests
     public void DialWrapsAroundFromNinetyNine()
     {
         var dial = new Dial(99);
-        dial.TurnRight(1);
+        dial.Turn(Dial.Direction.Right, 1);
         Assert.That(dial.DialNumber, Is.EqualTo(0));
     }
 

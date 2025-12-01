@@ -18,6 +18,12 @@ internal class SecretEntrance
 
 internal class Dial
 {
+    public enum Direction
+    {
+        Left,
+        Right
+    }
+
     private int _dialNumber;
     private int _timesPointedAtZero = 0;
 
@@ -30,9 +36,22 @@ internal class Dial
 
     public int TimesPointedAtZero => _timesPointedAtZero;
 
+    public void Turn(Direction direction, int clicks)
+    {
+        switch (direction)
+        {
+            case Direction.Left:
+                TurnLeft(clicks);
+                break;
+            case Direction.Right:
+                TurnRight(clicks);
+                break;
+        }
+    }
+
     public void TurnRight(int clicks)
     {
-        _dialNumber = _dialNumber + clicks;
+        _dialNumber += clicks;
         while (99 < DialNumber)
         {
             _dialNumber -= 100;
