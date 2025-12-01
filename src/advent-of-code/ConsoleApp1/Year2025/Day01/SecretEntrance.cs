@@ -18,7 +18,8 @@ internal class SecretEntrance
             dial.Turn(direction, clicks);
         }
 
-        Console.WriteLine($"Number of Zeroes: {dial.TimesPointedAtZeroAfterRotation}");
+        Console.WriteLine($"Number of Zeroes after a rotation: {dial.TimesPointedAtZeroAfterRotation}");
+        Console.WriteLine($"Number of Zeroes during or after a rotation: {dial.TimesPointedAtZeroDuringOrAfterRotation}");
     }
 
     public static (Dial.Direction direction, int clicks) ParseLine(string inputLine)
