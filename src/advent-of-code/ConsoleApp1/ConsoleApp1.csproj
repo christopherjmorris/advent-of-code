@@ -8,111 +8,111 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Day01\day01input1.txt" />
-    <None Remove="Day02\day02input1.txt" />
-    <None Remove="Day03\day03input.txt" />
-    <None Remove="Day04\day04input.txt" />
-    <None Remove="Day05\input.txt" />
-    <None Remove="Day06\input.txt" />
-    <None Remove="Day07\day07input.txt" />
-    <None Remove="Day08\input.txt" />
-    <None Remove="Day09\input.txt" />
-    <None Remove="Day10\input.txt" />
-    <None Remove="Day11\input.txt" />
-    <None Remove="Day12\input.txt" />
-    <None Remove="Day13\input.txt" />
-    <None Remove="Day14\input.txt" />
-    <None Remove="Day15\input-map.txt" />
-    <None Remove="Day15\input-moves.txt" />
-    <None Remove="Day16\input.txt" />
-    <None Remove="Day18\input.txt" />
-    <None Remove="Day19\input-patterns.txt" />
-    <None Remove="Day19\input-towels.txt" />
-    <None Remove="Day20\input.txt" />
-    <None Remove="Day22\input.txt" />
-    <None Remove="Day23\input.txt" />
-    <None Remove="Day24\input-gates.txt" />
-    <None Remove="Day24\input-wires.txt" />
-    <None Remove="Day25\input.txt" />
+    <None Remove="Year2024\Day01\day01input1.txt" />
+    <None Remove="Year2024\Day02\day02input1.txt" />
+    <None Remove="Year2024\Day03\day03input.txt" />
+    <None Remove="Year2024\Day04\day04input.txt" />
+    <None Remove="Year2024\Day05\input.txt" />
+    <None Remove="Year2024\Day06\input.txt" />
+    <None Remove="Year2024\Day07\day07input.txt" />
+    <None Remove="Year2024\Day08\input.txt" />
+    <None Remove="Year2024\Day09\input.txt" />
+    <None Remove="Year2024\Day10\input.txt" />
+    <None Remove="Year2024\Day11\input.txt" />
+    <None Remove="Year2024\Day12\input.txt" />
+    <None Remove="Year2024\Day13\input.txt" />
+    <None Remove="Year2024\Day14\input.txt" />
+    <None Remove="Year2024\Day15\input-map.txt" />
+    <None Remove="Year2024\Day15\input-moves.txt" />
+    <None Remove="Year2024\Day16\input.txt" />
+    <None Remove="Year2024\Day18\input.txt" />
+    <None Remove="Year2024\Day19\input-patterns.txt" />
+    <None Remove="Year2024\Day19\input-towels.txt" />
+    <None Remove="Year2024\Day20\input.txt" />
+    <None Remove="Year2024\Day22\input.txt" />
+    <None Remove="Year2024\Day23\input.txt" />
+    <None Remove="Year2024\Day24\input-gates.txt" />
+    <None Remove="Year2024\Day24\input-wires.txt" />
+    <None Remove="Year2024\Day25\input.txt" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Day01\day01input1.txt">
+    <Content Include="Year2024\Day01\day01input1.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day02\day02input1.txt">
+    <Content Include="Year2024\Day02\day02input1.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day03\day03input.txt">
+    <Content Include="Year2024\Day03\day03input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day04\day04input.txt">
+    <Content Include="Year2024\Day04\day04input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day05\input.txt">
+    <Content Include="Year2024\Day05\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day06\input.txt">
+    <Content Include="Year2024\Day06\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day07\day07input.txt">
+    <Content Include="Year2024\Day07\day07input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day08\input.txt">
+    <Content Include="Year2024\Day08\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day09\input.txt">
+    <Content Include="Year2024\Day09\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day10\input.txt">
+    <Content Include="Year2024\Day10\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day11\input.txt">
+    <Content Include="Year2024\Day11\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day12\input.txt">
+    <Content Include="Year2024\Day12\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day13\input.txt">
+    <Content Include="Year2024\Day13\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day14\input.txt">
+    <Content Include="Year2024\Day14\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day15\input-map.txt">
+    <Content Include="Year2024\Day15\input-map.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day15\input-moves.txt">
+    <Content Include="Year2024\Day15\input-moves.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day16\input.txt">
+    <Content Include="Year2024\Day16\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day18\input.txt">
+    <Content Include="Year2024\Day18\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day19\input-patterns.txt">
+    <Content Include="Year2024\Day19\input-patterns.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day19\input-towels.txt">
+    <Content Include="Year2024\Day19\input-towels.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day20\input.txt">
+    <Content Include="Year2024\Day20\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day22\input.txt">
+    <Content Include="Year2024\Day22\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day23\input.txt">
+    <Content Include="Year2024\Day23\input.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day24\input-gates.txt">
+    <Content Include="Year2024\Day24\input-gates.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day24\input-wires.txt">
+    <Content Include="Year2024\Day24\input-wires.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="Day25\input.txt">
+    <Content Include="Year2024\Day25\input.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
@@ -122,6 +122,10 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="NUnit" Version="4.2.2" />
     <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Year2025\Day01\" />
   </ItemGroup>
 
 </Project>

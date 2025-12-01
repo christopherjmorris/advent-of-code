@@ -1,4 +1,6 @@
 ﻿
 
-ConsoleApp1.Day25.CodeChronicle.PartOneSimplerApproach();
+using ConsoleApp1.Year2024.Day25;
+
+CodeChronicle.PartOneSimplerApproach();
 
